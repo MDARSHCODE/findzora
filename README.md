@@ -23,10 +23,10 @@ FindZora solves this problem using **facial recognition**:
 
 | Version | Description | Status |
 |---------|-------------|--------|
-| **v1** | Basic face recognition (query vs gallery) | ✅ **Current** |
-| v2 | Persistent face embedding index | 🔜 Planned |
-| v3 | Multi-face & group photo support | 🔜 Planned |
-| v4 | Accuracy testing & optimisation | 🔜 Planned |
+| **v1** | Basic face recognition (query vs gallery) | ✅ Completed |
+| **v2** | Persistent face embedding index (JSON + NumPy) | ✅ **Completed** |
+| v3 | Multi-face & group photo support, quality checks | 🔜 Planned |
+| v4 | Accuracy testing & optimisation (FAISS) | 🔜 Planned |
 | v5 | FastAPI backend + Next.js frontend | 🔜 Planned |
 
 ---

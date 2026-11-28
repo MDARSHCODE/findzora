@@ -28,6 +28,7 @@ models/
 !models/.gitkeep
 
 # ── Version 2+ Index Files (contain biometric embeddings) ────────────────────
+index/
 *.npy
 *.npz
 *.faiss
