@@ -1,0 +1,44 @@
+# ============================================================
+# FindZora – Version 1 Requirements
+# Face Detection + Recognition using DeepFace + ArcFace
+# Python 3.13 compatible
+# ============================================================
+
+# Core numerical computing
+numpy>=1.26.0
+
+# Image reading and processing
+opencv-python>=4.9.0.80
+
+# DeepFace: unified face recognition library
+# Wraps RetinaFace (detection) + ArcFace (recognition) automatically
+deepface>=0.0.93
+
+# TensorFlow backend for DeepFace (ArcFace model)
+# Use tensorflow-cpu if you do not have a GPU
+tensorflow>=2.16.0
+
+# Pillow: image utility used internally by DeepFace
+Pillow>=10.0.0
+
+# Matplotlib: optional result visualisation
+matplotlib>=3.8.0
+
+# tqdm: progress bars for gallery processing
+tqdm>=4.66.0
+
+# scikit-learn: cosine similarity utility
+scikit-learn>=1.4.0
+
+# ============================================================
+# NOTES
+# ============================================================
+# DeepFace will automatically download the ArcFace model
+# (~94 MB) on the first run into ~/.deepface/weights/
+#
+# If tensorflow is too heavy, use:
+#   pip install tensorflow-cpu
+#
+# If you face a "dlib" or "cmake" build error, ignore it.
+# DeepFace does NOT require dlib for the ArcFace backend.
+# ============================================================

@@ -1,0 +1,69 @@
+# FindZora – .gitignore
+# Prevents sensitive, large, or generated files from being committed.
+
+# ── Virtual Environment ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Python Cache ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.Python
+
+# ── Dataset: NEVER commit photographs or biometric data ──────────────────────
+# Event photographs may be private; embeddings are biometric data
+dataset/gallery/
+dataset/query/
+universal_gallery/
+
+# ── Downloaded Model Weights ─────────────────────────────────────────────────
+# DeepFace downloads models to ~/.deepface/weights/
+# If you copy model files locally, do not commit them
+models/*.h5
+models/*.keras
+models/*.pb
+models/*.pt
+models/*.bin
+
+# ── Version 2+ Index Files (contain biometric embeddings) ────────────────────
+*.npy
+*.npz
+*.faiss
+*.pkl
+*.index
+embeddings/
+face_crops/
+
+# ── Environment & Secrets ────────────────────────────────────────────────────
+.env
+.env.*
+*.secret
+secrets.json
+
+# ── IDE / Editor ─────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS Files ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Test / Temp Outputs ───────────────────────────────────────────────────────
+*.log
+tmp/
+temp/
+output/
+
+# ── Distribution / Build ─────────────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
