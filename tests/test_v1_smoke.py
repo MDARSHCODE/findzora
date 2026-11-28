@@ -1,8 +1,9 @@
 """
 FindZora – Version 1 Smoke Test
 =================================
-Runs quick unit tests for the helper functions in src/main.py
-WITHOUT requiring real images or the ArcFace model download.
+Runs quick unit tests for the pure utility functions used by src/main.py.
+These tests do NOT import DeepFace or TensorFlow, so they run instantly
+without any model download and without GPU/CPU requirements.
 
 Run from project root:
     python tests/test_v1_smoke.py
@@ -10,17 +11,30 @@ Run from project root:
 
 import sys
 import os
+import types
 import numpy as np
 from pathlib import Path
+
+# ── Suppress any TF-related env noise ────────────────────────────────────────
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+
+# ── Inject stub modules so main.py can be imported without DeepFace/TF ───────
+# We create empty placeholder modules for deepface and cv2 so that
+# `from deepface import DeepFace` and `import cv2` do not raise ImportError
+# at module-load time.  The smoke test never calls those functions —
+# it only exercises the pure-Python utility functions.
+_stub_deepface = types.ModuleType("deepface")
+_stub_deepface.DeepFace = None
+sys.modules.setdefault("deepface", _stub_deepface)
+
+import types as _types  # noqa: F811  (already imported above, harmless)
+_stub_cv2 = _types.ModuleType("cv2")
+sys.modules.setdefault("cv2", _stub_cv2)
 
 # Add src/ to path so we can import main.py
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-# ── Suppress DeepFace/TF import logs during test ─────────────────────────────
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
-
-# We import only the pure utility functions, not main() itself,
-# so the test does NOT trigger a model download.
+# Now import only the pure utility functions from main.py.
 from main import cosine_similarity, is_image_file, get_gallery_images  # noqa: E402
 
 PASS = "  PASS ✓"
