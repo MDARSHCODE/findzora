@@ -206,16 +206,57 @@ DeepFace is a wrapper library that bundles together multiple face detection and 
 
 ## 9. Actual Results
 
-*(Will be recorded after real testing with photographs.)*
+**Test Run Execution Date:** 28 November 2026  
+**Query Image:** `dataset/query/image.png`  
+**Gallery Size:** 30 photographs (`dataset/gallery/`)  
+**Threshold:** 0.40  
+**Detector:** RetinaFace  
+**Recognition Model:** ArcFace (512-D embeddings)
 
-**Instructions for filling this section:**
-- Run the program with actual photographs.
-- Record the actual output here (copy-paste from terminal).
-- Do NOT invent results.
+### Actual Terminal Output:
+```text
+══════════════════════════════════════════════════════════════
+  F I N D Z O R A   –   S E A R C H   R E S U L T S
+══════════════════════════════════════════════════════════════
+  Query image          : image.png
+  Query face detected  : YES ✓
+  Recognition model    : ArcFace  (512-D embeddings)
+  Detection backend    : retinaface
+  Similarity threshold : 0.40
+──────────────────────────────────────────────────────────────
+  Gallery photos processed : 30
+  Total faces detected     : 145
+  Images failed / skipped  : 0
+  Matching photos found    : 15
+  Processing time          : 183.74 seconds (including model load)
+──────────────────────────────────────────────────────────────
 
+  Matching Photographs (ranked by similarity):
+
+   1. image.png                      Score: 1.0000  |████████████████████|
+   2. image copy 12.png              Score: 0.7254  |██████████████      |
+   3. image copy 6.png               Score: 0.7113  |██████████████      |
+   4. image copy 4.png               Score: 0.6997  |█████████████       |
+   5. image copy.png                 Score: 0.6756  |█████████████       |
+   6. image copy 7.png               Score: 0.6721  |█████████████       |
+   7. image copy 2.png               Score: 0.5676  |███████████         |
+   8. image copy 13.png              Score: 0.5568  |███████████         |
+   9. image copy 8.png               Score: 0.5502  |███████████         |
+  10. image copy 9.png               Score: 0.5375  |██████████          |
+  11. image copy 3.png               Score: 0.5368  |██████████          |
+  12. image copy 14.png              Score: 0.5343  |██████████          |
+  13. image copy 10.png              Score: 0.5290  |██████████          |
+  14. image copy 11.png              Score: 0.5232  |██████████          |
+  15. image copy 5.png               Score: 0.4667  |█████████           |
+══════════════════════════════════════════════════════════════
 ```
-[Test output will be pasted here after running]
-```
+
+**Key Findings:**
+- Query face detected on first pass.
+- 145 faces located across 30 photos with RetinaFace.
+- Exactly matched reference image at `1.0000`.
+- Top candidates clustered in the range `0.67` to `0.73`.
+- No image failures or unhandled exceptions.
 
 ---
 

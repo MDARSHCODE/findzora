@@ -40,7 +40,16 @@ from tqdm import tqdm
 
 # ── Suppress verbose TF / DeepFace logs ──────────────────────────────────────
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 logging.getLogger("deepface").setLevel(logging.ERROR)
+
+# ── Tell DeepFace to store model weights inside our project folder ────────────
+# This avoids a Windows PermissionError when DeepFace tries to create
+# C:\Users\<name>\.deepface\ in a restricted environment.
+# We store models in <project_root>/models/.deepface/weights/ instead.
+_PROJECT_ROOT = Path(__file__).parent.parent
+_DEEPFACE_HOME = _PROJECT_ROOT / "models"
+os.environ.setdefault("DEEPFACE_HOME", str(_DEEPFACE_HOME))
 
 # DeepFace is imported after env vars so the log suppression takes effect
 from deepface import DeepFace  # noqa: E402
