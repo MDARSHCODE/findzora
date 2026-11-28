@@ -22,13 +22,10 @@ dataset/query/
 universal_gallery/
 
 # ── Downloaded Model Weights ─────────────────────────────────────────────────
-# DeepFace downloads models to ~/.deepface/weights/
-# If you copy model files locally, do not commit them
-models/*.h5
-models/*.keras
-models/*.pb
-models/*.pt
-models/*.bin
+# DeepFace downloads models into models/.deepface/weights/
+# Weights files are heavy (~100-500MB) and should not be tracked by git
+models/
+!models/.gitkeep
 
 # ── Version 2+ Index Files (contain biometric embeddings) ────────────────────
 *.npy
