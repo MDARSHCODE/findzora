@@ -47,6 +47,22 @@ EMBEDDING_DIM = 512
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
+def _to_point(val, default=(0, 0)):
+    """Safely convert a RetinaFace landmark value to [x, y] list.
+
+    DeepFace may return None for a landmark when RetinaFace cannot locate it
+    precisely (e.g. partially occluded faces, side-view poses).  Using .get()
+    with a default of [0, 0] does NOT protect against this because the key
+    IS present in the dict — its value is simply None.  This helper handles
+    that case explicitly.
+    """
+    if val is None:
+        return list(default)
+    if isinstance(val, (list, tuple)):
+        return [int(v) for v in val]
+    return list(default)
+
+
 def is_image_file(path: Path) -> bool:
     return path.suffix.lower() in SUPPORTED_EXTENSIONS
 
@@ -149,11 +165,11 @@ def build_index(
             }
 
             landmarks = {
-                "left_eye": list(area.get("left_eye", [0, 0])),
-                "right_eye": list(area.get("right_eye", [0, 0])),
-                "nose": list(area.get("nose", [0, 0])),
-                "mouth_left": list(area.get("mouth_left", [0, 0])),
-                "mouth_right": list(area.get("mouth_right", [0, 0])),
+                "left_eye":   _to_point(area.get("left_eye")),
+                "right_eye":  _to_point(area.get("right_eye")),
+                "nose":       _to_point(area.get("nose")),
+                "mouth_left": _to_point(area.get("mouth_left")),
+                "mouth_right":_to_point(area.get("mouth_right")),
             }
 
             confidence = float(face.get("face_confidence", 1.0))
