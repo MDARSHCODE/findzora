@@ -83,11 +83,30 @@ def get_logo():
 
 
 @app.get("/hero-bg.jpg", include_in_schema=False)
+@app.get("/dashboard_bg.jpg", include_in_schema=False)
 def get_hero_bg():
     bg_file = _PROJECT_ROOT / "backend" / "hero-bg.jpg"
     if bg_file.exists():
         return FileResponse(str(bg_file), media_type="image/jpeg")
     raise HTTPException(status_code=404, detail="Hero background not found")
+
+
+@app.get("/api/qr", include_in_schema=False)
+def get_qr_png(data: Optional[str] = None):
+    """Generates an instant high-resolution QR code PNG for the Attendee Search portal."""
+    import cv2
+    from PIL import Image
+    import io
+    target_url = data or f"https://{get_local_ip()}:8000/search"
+    encoder = cv2.QRCodeEncoder.create()
+    mat = encoder.encode(target_url)
+    scale = 10
+    h, w = mat.shape
+    img = Image.fromarray(mat).resize((w * scale, h * scale), Image.NEAREST)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return Response(content=buf.getvalue(), media_type="image/png")
 
 
 # ── 1. Serve Photographs Across Both Datasets ────────────────────────────────
@@ -130,7 +149,7 @@ def get_system_stats():
 
     return {
         "status": "online",
-        "version": "5.0",
+        "version": "6.0-final",
         "primary_dataset_photos": primary_count,
         "live_indexed_photos": live_count,
         "total_event_photos": primary_count + live_count,
@@ -196,6 +215,7 @@ def get_database_structure(pin: str = Query(...), folder: str = Query("all")):
     if str(pin).strip() != "6565":
         raise HTTPException(status_code=403, detail="Invalid Security PIN. Access Denied.")
 
+    folder_str = folder.default if hasattr(folder, "default") else str(folder)
     folders = {
         "primary_dataset": _PROJECT_ROOT / "dataset" / "Primary_Dataset",
         "primary_dataset_1": _PROJECT_ROOT / "dataset" / "primary_dataset_1",
@@ -206,7 +226,7 @@ def get_database_structure(pin: str = Query(...), folder: str = Query("all")):
 
     result = {}
     for key, fpath in folders.items():
-        if folder != "all" and key != folder:
+        if folder_str != "all" and key != folder_str:
             continue
         items = []
         if fpath.exists():
@@ -293,6 +313,7 @@ async def search_faces(
 
 # ── 5. Cameraman DSLR Viewfinder UI ─────────────────────────────────────────
 @app.get("/")
+@app.get("/home")
 def root():
     return RedirectResponse(url="/search")
 
@@ -300,7 +321,8 @@ def root():
 @app.get("/cameraman", response_class=HTMLResponse)
 def get_cameraman_portal():
     from backend.api_html import get_viewfinder_html
-    return get_viewfinder_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64)
+    local_ip = get_local_ip()
+    return get_viewfinder_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64, local_ip=local_ip, port=8000)
 
 
 # ── 6. Interactive Attendee Discovery Portal (React + Axios) ────────────────
@@ -324,11 +346,91 @@ def get_master_documentation():
     return HTMLResponse("<h1>FindZora Documentation File Not Found</h1>", status_code=404)
 
 
+def launch_qr_popup(search_url: str):
+    """
+    Spawns an instant Tkinter popup window displaying the live Attendee Search QR code
+    so the presenter or cameraman can immediately present it to attendees.
+    Runs asynchronously in a background thread without blocking Uvicorn startup.
+    """
+    def _popup():
+        try:
+            import cv2
+            from PIL import Image, ImageTk
+            import tkinter as tk
+
+            root = tk.Tk()
+            root.title("FindZora – Attendee Discovery QR")
+            root.geometry("420x540")
+            root.configure(bg="#0b0e1a")
+            root.resizable(False, False)
+
+            try:
+                root.attributes("-topmost", True)
+            except Exception:
+                pass
+
+            # Generate QR Matrix with OpenCV
+            encoder = cv2.QRCodeEncoder.create()
+            mat = encoder.encode(search_url)
+            scale = 8
+            h, w = mat.shape
+            qr_img = Image.fromarray(mat).resize((w * scale, h * scale), Image.NEAREST)
+            photo = ImageTk.PhotoImage(qr_img)
+
+            # Title
+            lbl_title = tk.Label(root, text="FindZora Discovery QR", font=("Helvetica", 16, "bold"), fg="#a78bfa", bg="#0b0e1a")
+            lbl_title.pack(pady=(20, 4))
+
+            lbl_sub = tk.Label(root, text="Scan with Phone to Find Event Photos", font=("Helvetica", 10), fg="#94a3b8", bg="#0b0e1a")
+            lbl_sub.pack(pady=(0, 14))
+
+            # White Frame for QR Code
+            frame = tk.Frame(root, bg="#ffffff", padx=12, pady=12)
+            frame.pack()
+            lbl_img = tk.Label(frame, image=photo, bg="#ffffff")
+            lbl_img.image = photo
+            lbl_img.pack()
+
+            # URL Label
+            lbl_url = tk.Label(root, text=search_url, font=("Consolas", 10, "bold"), fg="#38bdf8", bg="#0b0e1a", wraplength=380)
+            lbl_url.pack(pady=(14, 6))
+
+            def copy_to_clipboard():
+                root.clipboard_clear()
+                root.clipboard_append(search_url)
+                btn_copy.config(text="✓ Copied to Clipboard!", bg="#10b981")
+
+            btn_copy = tk.Button(
+                root,
+                text="📋 Copy URL",
+                font=("Helvetica", 10, "bold"),
+                bg="#7c3aed",
+                fg="#ffffff",
+                activebackground="#6d28d9",
+                activeforeground="#ffffff",
+                padx=20,
+                pady=6,
+                relief="flat",
+                cursor="hand2",
+                command=copy_to_clipboard
+            )
+            btn_copy.pack(pady=8)
+
+            root.mainloop()
+        except Exception as e:
+            pass
+
+    import threading
+    t = threading.Thread(target=_popup, daemon=True)
+    t.start()
+
+
 def main():
-    parser = argparse.ArgumentParser(description="FindZora Version 4.0 Backend Server")
+    parser = argparse.ArgumentParser(description="FindZora Version 6.0 Backend Server")
     parser.add_argument("--port", type=int, default=8000, help="Port (default: 8000)")
     parser.add_argument("--host", type=str, default="0.0.0.0", help="Host (default: 0.0.0.0)")
     parser.add_argument("--sync-index", action="store_true", help="Index all photos from Primary_Dataset and Live")
+    parser.add_argument("--no-qr-popup", action="store_true", help="Disable GUI QR popup")
     args = parser.parse_args()
 
     init_all_directories()
@@ -338,19 +440,26 @@ def main():
         engine.sync_all_photos(force=False)
 
     local_ip = get_local_ip()
+    search_url = f"https://{local_ip}:{args.port}/search"
+
+    if not args.no_qr_popup:
+        launch_qr_popup(search_url)
 
     print("\n" + "═" * 65)
-    print("  F I N D Z O R A   –   V E R S I O N   4 . 0   B A C K E N D")
-    print("  Unified Dual-Dataset Architecture")
+    print("  F I N D Z O R A   –   V E R S I O N   6 . 0   B A C K E N D")
+    print("  Unified Dual-Dataset & Cameraman Hardware Ingestion")
     print("═" * 65)
     print(f"  Primary Dataset Photos   : {len(list(PRIMARY_DATASET_DIR.glob('*.*')))}")
     print(f"  Live Captured Photos     : {len(list(LIVE_INDEXED_DIR.glob('*.*')))}")
     print(f"  Total Faces in Index     : {len(engine.embeddings)}")
     print("─" * 65)
     print(f"  VIEWFINDER (Cameraman)   : https://{local_ip}:{args.port}/cameraman")
-    print(f"  ATTENDEE DISCOVERY       : https://{local_ip}:{args.port}/search")
+    print(f"  ATTENDEE DISCOVERY       : {search_url}")
+    print(f"  ATTENDEE QR CODE IMAGE   : https://{local_ip}:{args.port}/api/qr")
     print(f"  MASTER DOCUMENTATION     : https://{local_ip}:{args.port}/docs")
     print(f"  SWAGGER API TESTING      : https://{local_ip}:{args.port}/api-testing")
+    print("─" * 65)
+    print(f"  [+] Instant QR Code GUI Popup Window Activated (Tkinter)")
     print("═" * 65 + "\n")
 
     from src.cameraman_web import ensure_ssl_certificates

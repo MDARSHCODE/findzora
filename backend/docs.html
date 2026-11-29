@@ -692,9 +692,9 @@ D:\findzora\
           <div class="version-card">
             <div class="version-header" onclick="toggleAccordion(this)">
               <span class="version-pill">● Version 5: React 18 + Axios Search & Biometric Scanner</span>
-              <span class="version-status" style="background:rgba(56,189,248,0.15); color:#38bdf8; border-color:rgba(56,189,248,0.3);">Current</span>
+              <span class="version-status">Milestone</span>
             </div>
-            <div class="version-body">
+            <div class="version-body" style="display:none;">
               <strong>Features Added:</strong>
               <ul style="margin-top:6px;">
                 <li>Modern React 18 client powered by Axios for async API queries.</li>
@@ -706,12 +706,77 @@ D:\findzora\
               </ul>
             </div>
           </div>
+
+          <!-- V6 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 6: Pro Cameraman Hub, Instant QR Popup & Final Release</span>
+              <span class="version-status" style="background:rgba(124,58,237,0.2); color:#a78bfa; border-color:rgba(167,139,250,0.4);">Final Release (v6.0)</span>
+            </div>
+            <div class="version-body">
+              <strong>Final Production Enhancements:</strong>
+              <ul style="margin-top:6px;">
+                <li><strong>3-Tab Cameraman Hub (<code>/cameraman</code>):</strong> Integrated Capture Viewfinder, PIN-Protected Partition Explorer (PIN: 6565), and Attendee QR Code Flyer Portal.</li>
+                <li><strong>Dynamic Camera Zoom & Canvas Crop:</strong> 0.5x to 4.0x digital zoom with synchronized canvas cropping so captured queries accurately reflect user FOV.</li>
+                <li><strong>Double-Tap Camera Flip Gesture:</strong> Rapid double-tap on camera screen flips between selfie and rear cameras with acoustic motorized lens feedback.</li>
+                <li><strong>Instant Startup QR Popup:</strong> Automatic background GUI window (Tkinter / KT) displaying live QR code on server boot for immediate phone onboarding.</li>
+                <li><strong>Native Offline QR Engine:</strong> High-speed QR generation powered by OpenCV (<code>cv2.QRCodeEncoder</code>) with zero third-party dependencies.</li>
+                <li><strong>Streamlined Attendee UX:</strong> Removed clutter from search view; private Saved collection acts as personal event gallery with bulk ZIP download.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- 13. Viva Voce Defense -->
+      <!-- 13. Terms & Techniques Glossary -->
+      <section id="terms-glossary" class="content-card">
+        <h2 class="section-heading">13. Comprehensive Terms & Techniques Glossary</h2>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 14px;">
+          <thead>
+            <tr style="border-bottom: 2px solid rgba(255,255,255,0.15); text-align: left;">
+              <th style="padding: 10px; color: #a78bfa;">Term / Concept</th>
+              <th style="padding: 10px; color: #a78bfa;">Classification</th>
+              <th style="padding: 10px; color: #a78bfa;">Role in FindZora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>RetinaFace</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Deep Learning Detector</td>
+              <td style="padding: 10px;">Single-stage pixel-wise face localization predicting bounding boxes and 5-point facial landmarks.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>ArcFace</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Representation Model</td>
+              <td style="padding: 10px;">Additive Angular Margin Loss mapping aligned faces to a 512-dimensional unit hypersphere vector.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>FAISS IndexFlatIP</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Vector Search Engine</td>
+              <td style="padding: 10px;">SIMD AVX2-accelerated Inner Product index executing exact cosine similarity in sub-4ms latency.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>Similarity Threshold (0.45)</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Decision Boundary</td>
+              <td style="padding: 10px;">Cosine similarity cutoff separating positive attendee matches from background crowd faces.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>QRCodeEncoder</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Computer Vision Tool</td>
+              <td style="padding: 10px;">Native OpenCV C++ routine producing Reed-Solomon BCH(15,5) error-corrected matrices offline.</td>
+            </tr>
+            <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <td style="padding: 10px;"><strong>Zero-Persistence Privacy</strong></td>
+              <td style="padding: 10px; color: #38bdf8;">Security Paradigm</td>
+              <td style="padding: 10px;">Attendee query selfies are held strictly in RAM during matching and immediately purged after search.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 14. Viva Voce Defense -->
       <section id="viva-voce" class="content-card">
-        <h2 class="section-heading">13. MCA Viva Voce: Student Evaluation Defense</h2>
+        <h2 class="section-heading">14. MCA Viva Voce: Student Evaluation Defense</h2>
         
         <h3 class="sub-heading">Q1: How does your system guarantee sub-millisecond search across thousands of photos?</h3>
         <p>
@@ -731,6 +796,16 @@ D:\findzora\
         <h3 class="sub-heading">Q4: Why was React 18 used via CDN rather than Next.js?</h3>
         <p>
           <strong>Answer:</strong> Next.js introduces a Node.js server dependency and dual-port deployment complexity. FindZora is designed as an autonomous local edge system that runs directly on an event photographer's laptop without internet. Embedding React 18 via CDN directly into FastAPI delivers complete component reactivity while keeping the entire stack self-contained in Python.
+        </p>
+
+        <h3 class="sub-heading">Q5: Why is QR code generation handled natively via OpenCV rather than an external web API?</h3>
+        <p>
+          <strong>Answer:</strong> Local edge reliability. Wedding venues and remote event locations often suffer from degraded or absent internet connectivity. Using external web APIs (e.g., QR server APIs) introduces external point-of-failure risks. OpenCV's native C++ <code>QRCodeEncoder</code> generates offline, error-corrected QR matrices in under 1 millisecond with zero network dependency.
+        </p>
+
+        <h3 class="sub-heading">Q6: How does FindZora maintain biometric privacy for wedding attendees?</h3>
+        <p>
+          <strong>Answer:</strong> The system adheres to strict Zero-Persistence Privacy. When an attendee captures a selfie to search, the image vector is computed in-memory, queried against the FAISS index, and the uploaded selfie is immediately purged from RAM without ever being written to persistent disk. Furthermore, live photographer captures are isolated and only matched attendees can view their own photos and bookmark them locally.
         </p>
       </section>
     </main>

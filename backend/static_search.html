@@ -1464,6 +1464,86 @@
     }
     .camera-cancel-btn:hover { background: rgba(255,255,255,0.12); color: white; }
 
+    .camera-zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: rgba(13, 16, 33, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .camera-zoom-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+    .camera-zoom-btn:active {
+      background: var(--accent);
+      transform: scale(0.92);
+    }
+    .camera-zoom-pill {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .camera-zoom-pill.active {
+      background: rgba(124, 58, 237, 0.28);
+      border-color: var(--accent-light);
+      color: var(--accent-light);
+    }
+    .camera-flip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 14px;
+      background: rgba(167, 139, 250, 0.16);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: var(--accent-light);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 6px;
+      transition: var(--transition);
+    }
+    .camera-flip-btn:hover {
+      background: rgba(167, 139, 250, 0.28);
+    }
+    .camera-hint-top {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.75);
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      padding: 4px 12px;
+      border-radius: 14px;
+      letter-spacing: 0.5px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
     /* ═══════════════════════════════════════════
        LIGHTBOX ZOOM
     ═══════════════════════════════════════════ */
@@ -1547,17 +1627,20 @@
       .sidebar { display: none; }
       .mobile-nav { display: flex; }
       .main-viewport { margin-left: 0; }
-      .hero-section { padding: 0 20px; }
-      .hero-title { font-size: 30px; }
-      .hero-polaroid-col { display: none; }
-      .content-area { padding: 20px 18px 80px; }
-      .upload-zone { flex-direction: column; align-items: stretch; }
-      .upload-zone-right { justify-content: stretch; }
+      .hero-section { padding: 20px 16px; min-height: 220px; }
+      .hero-title { font-size: 26px; }
+      .hero-subtitle { font-size: 13px; }
+      .hero-polaroid-col, .hero-polaroid-col-enhanced { display: none; }
+      .mobile-showcase-bar { display: flex; }
+      .content-area { padding: 16px 14px 90px; }
+      .upload-zone { flex-direction: column; align-items: stretch; padding: 18px 14px; }
+      .upload-zone-right { justify-content: stretch; width: 100%; }
       .btn-selfie, .btn-primary { flex: 1; justify-content: center; }
       .split-layout { flex-direction: column; }
       .detail-pane { display: none; }
       .photos-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .topbar { gap: 10px; }
+      .topbar { gap: 10px; flex-wrap: wrap; }
+      .search-field-wrap { min-width: 100%; }
       .settings-grid { grid-template-columns: 1fr; }
     }
 
@@ -1827,8 +1910,11 @@
       // Camera modal
       const [showCamera, setShowCamera] = useState(false);
       const [isScanning, setIsScanning] = useState(false);
+      const [camFacing, setCamFacing] = useState('user');
+      const [camZoom, setCamZoom] = useState(1.0);
       const videoRef = useRef(null);
       const streamRef = useRef(null);
+      const lastVideoTapRef = useRef(0);
 
       // Lightbox
       const [lightboxSrc, setLightboxSrc] = useState(null);
@@ -1869,6 +1955,17 @@
           }
         } catch(e) {}
       }, []);
+
+      useEffect(() => {
+        if (!showSampleDropdown) return;
+        const handleClickOutside = (e) => {
+          if (!e.target.closest('.sample-dropdown-menu') && !e.target.closest('.sample-selector-btn')) {
+            setShowSampleDropdown(false);
+          }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, [showSampleDropdown]);
 
       const saveFav = (name) => {
         setFavorites(prev => {
@@ -1956,12 +2053,14 @@
         });
       };
 
-      const openCamera = async () => {
+      const openCamera = async (facing = camFacing) => {
         setShowCamera(true);
         setIsScanning(false);
+        setCamZoom(1.0);
         try {
+          if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+            video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
           });
           streamRef.current = stream;
@@ -1969,6 +2068,47 @@
         } catch(e) {
           alert("Camera access error: " + e.message);
           setShowCamera(false);
+        }
+      };
+
+      const toggleCamFacing = async () => {
+        if (soundEnabled) playShutter();
+        const nextFacing = camFacing === 'user' ? 'environment' : 'user';
+        setCamFacing(nextFacing);
+        await openCamera(nextFacing);
+      };
+
+      const handleVideoTap = (e) => {
+        const now = Date.now();
+        if (now - lastVideoTapRef.current < 350) {
+          e.preventDefault();
+          toggleCamFacing();
+          lastVideoTapRef.current = 0;
+        } else {
+          lastVideoTapRef.current = now;
+        }
+      };
+
+      const adjustCamZoom = (delta) => {
+        setCamZoom(prev => {
+          const next = Math.max(1.0, Math.min(Math.round((prev + delta) * 10) / 10, 3.5));
+          if (streamRef.current) {
+            const track = streamRef.current.getVideoTracks()[0];
+            if (track && track.getCapabilities && track.getCapabilities().zoom) {
+              track.applyConstraints({ advanced: [{ zoom: next }] }).catch(() => {});
+            }
+          }
+          return next;
+        });
+      };
+
+      const setDirectCamZoom = (level) => {
+        setCamZoom(level);
+        if (streamRef.current) {
+          const track = streamRef.current.getVideoTracks()[0];
+          if (track && track.getCapabilities && track.getCapabilities().zoom) {
+            track.applyConstraints({ advanced: [{ zoom: level }] }).catch(() => {});
+          }
         }
       };
 
@@ -1985,10 +2125,24 @@
           if (!v) return;
           if (soundEnabled) playShutter();
           const c = document.createElement('canvas');
-          c.width = v.videoWidth; c.height = v.videoHeight;
+          const vw = v.videoWidth || 640;
+          const vh = v.videoHeight || 480;
+          c.width = vw;
+          c.height = vh;
           const ctx = c.getContext('2d');
-          ctx.translate(c.width, 0); ctx.scale(-1, 1);
-          ctx.drawImage(v, 0, 0, c.width, c.height);
+          if (camFacing === 'user') {
+            ctx.translate(vw, 0);
+            ctx.scale(-1, 1);
+          }
+          if (camZoom > 1.05) {
+            const cw = vw / camZoom;
+            const ch = vh / camZoom;
+            const sx = (vw - cw) / 2;
+            const sy = (vh - ch) / 2;
+            ctx.drawImage(v, sx, sy, cw, ch, 0, 0, vw, vh);
+          } else {
+            ctx.drawImage(v, 0, 0, vw, vh);
+          }
           c.toBlob(blob => {
             const file = new File([blob], `selfie_${Date.now()}.jpg`, { type: 'image/jpeg' });
             setUploadedFile(file);
@@ -2068,20 +2222,14 @@
 
               <ul className="nav-list">
                 {[
-                  { id: 'home',      label: 'Home',      Icon: IconHome      },
-                  { id: 'gallery',   label: 'Gallery',   Icon: IconGallery   },
-                  { id: 'favorites', label: 'Favorites', Icon: null          },
-                  { id: 'database',  label: 'Dataset 🔒',Icon: IconDatabase  },
-                  { id: 'settings',  label: 'Settings',  Icon: IconSettings  },
+                  { id: 'home',      label: 'Home',     Icon: IconHome     },
+                  { id: 'favorites', label: 'Saved',    Icon: null         },
+                  { id: 'settings',  label: 'Settings', Icon: IconSettings },
                 ].map(({ id, label, Icon }) => (
                   <li key={id}>
                     <button
                       className={`nav-btn ${tab === id ? 'active' : ''}`}
-                      onClick={() => {
-                        if (id === 'gallery') loadGallery();
-                        else if (id === 'database') handleDatabaseClick();
-                        else setTab(id);
-                      }}
+                      onClick={() => setTab(id)}
                     >
                       <span className="nav-icon-wrap">
                         {id === 'favorites'
@@ -2197,12 +2345,19 @@
             {/* CONTENT AREA BELOW HERO */}
             <div className="content-area">
 
-              {/* Mobile 4-image showcase carousel banner */}
+              {/* Mobile AI Showcase Carousel (All 10 Showcase Attendees) */}
               <div className="mobile-showcase-bar">
-                <img src="/showcase/showcase_1.jpg" className="mobile-showcase-card" alt="AI Attendee" />
-                <img src="/showcase/showcase_2.jpg" className="mobile-showcase-card" alt="AI Attendee" />
-                <img src="/showcase/showcase_3.jpg" className="mobile-showcase-card" alt="AI Attendee" />
-                <img src="/showcase/showcase_4.jpg" className="mobile-showcase-card" alt="AI Attendee" />
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
+                  <img
+                    key={n}
+                    src={`/showcase/showcase_${n}.jpg`}
+                    className="mobile-showcase-card"
+                    alt={`AI Attendee ${n}`}
+                    onClick={() => {
+                      setPreviewUrl(`/showcase/showcase_${n}.jpg`);
+                    }}
+                  />
+                ))}
               </div>
 
               {/* Top Search Bar with Sample Query Dropdown */}
@@ -2469,117 +2624,13 @@
                 </div>
               )}
 
-              {/* ═══ TAB: GALLERY ════════════════════════════════════════ */}
-              {tab === 'gallery' && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 16 }}>
-                    <div>
-                      <div className="page-heading">Verified Event Gallery</div>
-                      <div className="page-subheading" style={{ marginBottom: 0 }}>
-                        {galleryPrivacyFilter === 'saved' 
-                          ? `Showing ${galleryPhotos.filter(p => favorites.includes(p.name)).length} saved/hearted photographs`
-                          : `Public photographs cataloged • Live attendee captures strictly hidden for privacy`}
-                      </div>
-                    </div>
-
-                    {/* Gallery Privacy & Saved Filter */}
-                    <div className="filter-row">
-                      <button 
-                        className={`filter-chip ${galleryPrivacyFilter === 'all' ? 'active' : ''}`}
-                        onClick={() => setGalleryPrivacyFilter('all')}
-                      >
-                        All Photos ({galleryPhotos.length})
-                      </button>
-                      <button 
-                        className={`filter-chip ${galleryPrivacyFilter === 'saved' ? 'active' : ''}`}
-                        onClick={() => setGalleryPrivacyFilter('saved')}
-                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                      >
-                        <IconHeart filled={galleryPrivacyFilter === 'saved'} />
-                        Saved / Hearted ({favorites.length})
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Privacy Alert Banner */}
-                  <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: '12px 18px',
-                    borderRadius: 'var(--radius-md)',
-                    background: 'rgba(16, 185, 129, 0.08)',
-                    border: '1px solid rgba(16, 185, 129, 0.25)',
-                    marginBottom: 20
-                  }}>
-                    <div style={{ color: '#10b981', display: 'flex', alignItems: 'center' }}>
-                      <IconShield />
-                    </div>
-                    <div style={{ fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.4 }}>
-                      <strong style={{ color: '#34d399' }}>Biometric Data Privacy Active:</strong> Live-ingested attendee snapshots are isolated and never displayed publicly. Only official event photos or images you explicitly save with the heart button appear here.
-                    </div>
-                  </div>
-
-                  {galleryLoading ? (
-                    <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-                      Loading gallery...
-                    </div>
-                  ) : (
-                    (() => {
-                      const displayed = galleryPrivacyFilter === 'saved'
-                        ? galleryPhotos.filter(p => favorites.includes(p.name))
-                        : galleryPhotos;
-                      
-                      if (displayed.length === 0) {
-                        return (
-                          <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-                            <div style={{ fontSize: 36, marginBottom: 10 }}>
-                              <IconHeart filled={false} />
-                            </div>
-                            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
-                              No saved photos to display
-                            </div>
-                            <div style={{ fontSize: 13 }}>
-                              Click the heart icon on any photo card to save it, or switch back to "All Photos".
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <div className="photos-grid">
-                          {displayed.map((p, i) => (
-                            <div
-                              key={i}
-                              className="photo-card"
-                              onClick={() => { setLightboxSrc(`/photos/${p.name}`); setZoom(1.0); }}
-                            >
-                              <img src={`/photos/${p.name}`} loading="lazy" alt={p.name} />
-                              <div className="photo-score" style={{ color: '#c4b5fd' }}>
-                                EVENT
-                              </div>
-                              <button
-                                className={`photo-heart-btn ${favorites.includes(p.name) ? 'fav' : ''}`}
-                                onClick={e => { e.stopPropagation(); saveFav(p.name); }}
-                              >
-                                <IconHeart filled={favorites.includes(p.name)} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })()
-                  )}
-                </div>
-              )}
-
-              {/* ═══ TAB: FAVORITES ══════════════════════════════════════ */}
+              {/* ═══ TAB: SAVED PHOTOGRAPHS ═════════════════════════════ */}
               {tab === 'favorites' && (
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 20 }}>
                     <div>
-                      <div className="page-heading">Saved Favorites</div>
-                      <div className="page-subheading">{favorites.length} photo{favorites.length !== 1 ? 's' : ''} bookmarked</div>
+                      <div className="page-heading">Saved Photographs</div>
+                      <div className="page-subheading">Your private bookmarked collection • {favorites.length} photo{favorites.length !== 1 ? 's' : ''} saved</div>
                     </div>
                     {favorites.length > 0 && (
                       <button className="btn-primary" onClick={() => downloadZip(favorites)}>
@@ -2595,8 +2646,8 @@
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                         </svg>
                       </div>
-                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>No saved favorites yet</div>
-                      <div style={{ fontSize: 13 }}>Click the heart icon on any photo card to save it here</div>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>No saved photos yet</div>
+                      <div style={{ fontSize: 13 }}>Click the heart icon on any photo card in Search Results to save it here</div>
                     </div>
                   ) : (
                     <div className="photos-grid">
@@ -2615,92 +2666,6 @@
                           </button>
                         </div>
                       ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* ═══ TAB: DATABASE (PIN PROTECTED 6565) ═════════════════ */}
-              {tab === 'database' && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 16 }}>
-                    <div>
-                      <div className="page-heading" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <IconDatabase /> Dataset Infrastructure Manager
-                      </div>
-                      <div className="page-subheading" style={{ marginBottom: 0 }}>
-                        Authenticated Session • Protected Folder Structure (PIN: 6565)
-                      </div>
-                    </div>
-                    <div className="filter-row">
-                      {['primary_dataset', 'primary_dataset_1', 'primary_dataset_2', 'primary_dataset_live', 'query'].map(fkey => (
-                        <button
-                          key={fkey}
-                          className={`filter-chip ${activeDbFolder === fkey ? 'active' : ''}`}
-                          onClick={() => setActiveDbFolder(fkey)}
-                        >
-                          {fkey} {dbData && dbData[fkey] ? `(${dbData[fkey].total_files})` : ''}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {dbLoading ? (
-                    <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-                      Loading encrypted dataset catalog...
-                    </div>
-                  ) : dbData && dbData[activeDbFolder] ? (
-                    <div>
-                      <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: '12px 18px',
-                        borderRadius: 'var(--radius-md)',
-                        background: 'rgba(124, 58, 237, 0.08)',
-                        border: '1px solid rgba(124, 58, 237, 0.25)',
-                        marginBottom: 20
-                      }}>
-                        <div style={{ fontSize: 13, color: '#e2e8f0' }}>
-                          Folder: <strong style={{ color: '#a78bfa', fontFamily: 'monospace' }}>dataset/{activeDbFolder}/</strong>
-                          &nbsp;•&nbsp; Total Items: <strong>{dbData[activeDbFolder].total_files}</strong> files
-                        </div>
-                        <div style={{ fontSize: 11.5, color: '#34d399', fontWeight: 600 }}>
-                          PIN Verified: 6565
-                        </div>
-                      </div>
-
-                      <div className="photos-grid">
-                        {dbData[activeDbFolder].files.map((item, idx) => (
-                          <div
-                            key={idx}
-                            className="photo-card"
-                            onClick={() => { setLightboxSrc(`/photos/${item.name}`); setZoom(1.0); }}
-                          >
-                            <img src={`/photos/${item.name}`} loading="lazy" alt={item.name} />
-                            <div className="photo-score" style={{ color: '#38bdf8' }}>
-                              {item.size_kb} KB
-                            </div>
-                            <div style={{
-                              position: 'absolute',
-                              bottom: 0, left: 0, right: 0,
-                              background: 'linear-gradient(transparent, rgba(10,12,28,0.95))',
-                              padding: '8px 6px 4px',
-                              fontSize: 10,
-                              color: '#cbd5e1',
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis'
-                            }}>
-                              {item.name}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
-                      No files located in this partition.
                     </div>
                   )}
                 </div>
@@ -2872,25 +2837,11 @@
               Home
             </button>
             <button
-              className={`mobile-nav-item ${tab === 'gallery' ? 'active' : ''}`}
-              onClick={loadGallery}
-            >
-              <span className="mobile-nav-icon-wrap"><IconGallery /></span>
-              Gallery
-            </button>
-            <button
               className={`mobile-nav-item ${tab === 'favorites' ? 'active' : ''}`}
               onClick={() => setTab('favorites')}
             >
               <span className="mobile-nav-icon-wrap"><IconHeart filled={tab === 'favorites'} /></span>
               Saved
-            </button>
-            <button
-              className={`mobile-nav-item ${tab === 'database' ? 'active' : ''}`}
-              onClick={handleDatabaseClick}
-            >
-              <span className="mobile-nav-icon-wrap"><IconDatabase /></span>
-              Dataset
             </button>
             <a
               href="/cameraman"
@@ -2909,95 +2860,31 @@
             </button>
           </nav>
 
-          {/* ═══ DATABASE PIN MODAL (PIN 6565) ═════════════════════════ */}
-          {showPinModal && (
-            <div className="modal-overlay" onClick={() => setShowPinModal(false)}>
-              <div
-                style={{
-                  background: '#0d1124',
-                  border: '1.5px solid rgba(167, 139, 250, 0.4)',
-                  boxShadow: '0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(124, 58, 237, 0.3)',
-                  borderRadius: 24,
-                  padding: '32px 28px',
-                  width: '100%',
-                  maxWidth: 380,
-                  textAlign: 'center',
-                }}
-                onClick={e => e.stopPropagation()}
-              >
-                <div style={{
-                  width: 56, height: 56,
-                  borderRadius: '50%',
-                  background: 'rgba(124, 58, 237, 0.15)',
-                  border: '1px solid rgba(167, 139, 250, 0.35)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  margin: '0 auto 16px',
-                  color: '#a78bfa'
-                }}>
-                  <IconLock />
-                </div>
-                <h3 style={{ fontSize: 20, fontWeight: 800, color: '#fff', marginBottom: 6 }}>
-                  Security Verification
-                </h3>
-                <p style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
-                  Enter the 4-digit PIN number to view the dataset repository and folder partitions.
-                </p>
-
-                <div className="pin-input-group">
-                  <input
-                    type="password"
-                    maxLength="4"
-                    className="pin-input"
-                    value={pinInput}
-                    placeholder="••••"
-                    autoFocus
-                    onChange={e => {
-                      setPinInput(e.target.value);
-                      setPinError("");
-                    }}
-                    onKeyDown={e => {
-                      if (e.key === 'Enter') verifyPinAndUnlock();
-                    }}
-                    style={{ width: 140, letterSpacing: 8, fontSize: 28 }}
-                  />
-                </div>
-
-                {pinError && (
-                  <div style={{ color: '#f87171', fontSize: 12, fontWeight: 600, marginBottom: 14 }}>
-                    {pinError}
-                  </div>
-                )}
-
-                <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18 }}>
-                  <button
-                    className="camera-cancel-btn"
-                    onClick={() => setShowPinModal(false)}
-                    style={{ padding: '10px 18px' }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    className="btn-primary"
-                    onClick={verifyPinAndUnlock}
-                    style={{ padding: '10px 24px' }}
-                  >
-                    Unlock Dataset
-                  </button>
-                </div>
-                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 14 }}>
-                  Hint: Project PIN is <strong>6565</strong>
-                </div>
-              </div>
-            </div>
-          )}
-
           {/* ═══ CAMERA MODAL ════════════════════════════════════════════ */}
           {showCamera && (
             <div className="modal-overlay">
               <div style={{ textAlign: 'center', width: '100%', maxWidth: 440 }}>
                 <div className="camera-box">
-                  <div className="camera-video-wrap">
-                    <video ref={videoRef} autoPlay playsInline muted></video>
+                  <div
+                    className="camera-video-wrap"
+                    onClick={handleVideoTap}
+                    onTouchEnd={handleVideoTap}
+                    style={{ cursor: 'pointer' }}
+                    title="Double-tap screen to flip camera"
+                  >
+                    <div className="camera-hint-top">
+                      {camFacing === 'user' ? '🤳 SELFIE CAM' : '📷 REAR CAM'} • Double-tap to flip
+                    </div>
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      muted
+                      style={{
+                        transform: `${camFacing === 'user' ? 'scaleX(-1) ' : ''}scale(${camZoom})`,
+                        transition: 'transform 0.2s ease',
+                      }}
+                    ></video>
                     <div className="face-oval"></div>
                     <div className="face-corners">
                       <div className="face-corner-extra" style={{ position: 'absolute', inset: 0 }}></div>
@@ -3005,8 +2892,24 @@
                     <div className="laser-scan"></div>
                     <div className="camera-hud">ALIGN FACE WITH OVAL</div>
                   </div>
+
+                  {/* Zoom controls & Camera Flip bar */}
+                  <div className="camera-zoom-bar">
+                    <button className="camera-zoom-btn" onClick={() => adjustCamZoom(-0.5)} title="Zoom Out">−</button>
+                    <button className={`camera-zoom-pill ${Math.abs(camZoom - 1.0) < 0.2 ? 'active' : ''}`} onClick={() => setDirectCamZoom(1.0)}>1.0x</button>
+                    <button className={`camera-zoom-pill ${Math.abs(camZoom - 1.5) < 0.2 ? 'active' : ''}`} onClick={() => setDirectCamZoom(1.5)}>1.5x</button>
+                    <button className={`camera-zoom-pill ${Math.abs(camZoom - 2.0) < 0.2 ? 'active' : ''}`} onClick={() => setDirectCamZoom(2.0)}>2.0x</button>
+                    <button className="camera-zoom-btn" onClick={() => adjustCamZoom(0.5)} title="Zoom In">+</button>
+                    <button className="camera-flip-btn" onClick={toggleCamFacing} title="Flip Camera">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 10c0-4.418-3.582-8-8-8s-8 3.582-8 8c0 1.954.702 3.743 1.869 5.131L4 17h5v-5l-1.78 1.78C6.44 12.69 6 11.4 6 10c0-3.314 2.686-6 6-6s6 2.686 6 6c0 1.4-.44 2.69-1.22 3.78L15 12v5h5l-1.869-1.869C19.298 13.743 20 11.954 20 10z"/>
+                      </svg>
+                      <span>Flip</span>
+                    </button>
+                  </div>
+
                   <div className="camera-controls">
-                    <button className="snap-btn" onClick={snapPhoto}>
+                    <button className="snap-btn" onClick={snapPhoto} title="Take Photo">
                       <div className="snap-btn-inner"></div>
                     </button>
                     <button className="camera-cancel-btn" onClick={closeCamera}>Cancel</button>
