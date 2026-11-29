@@ -19,6 +19,7 @@ __pycache__/
 # Event photographs may be private; embeddings are biometric data
 dataset/gallery/
 dataset/query/
+dataset/Primary_Dataset_Live/incoming/*.jpg
 universal_gallery/
 
 # ── Downloaded Model Weights ─────────────────────────────────────────────────
