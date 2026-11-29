@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FindZora – Master Project Documentation & Proposal</title>
+  <link rel="icon" href="/logo.png">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- Mermaid.js for Interactive Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080c14;
+      color: #e2e8f0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.65;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* Layout */
+    .docs-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .docs-sidebar {
+      width: 300px;
+      background: #0d131f;
+      border-right: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 28px 20px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 960px) {
+      .docs-sidebar { display: none; }
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; color: white;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+    }
+    .brand-name {
+      font-weight: 800; font-size: 19px; letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, #94a3b8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-group-title {
+      font-size: 11px; font-weight: 800; color: #64748b;
+      text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 8px 0;
+    }
+    .nav-link {
+      display: block; color: #94a3b8; text-decoration: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: #38bdf8; background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* Content Area */
+    .docs-content {
+      flex: 1;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 36px 120px 36px;
+    }
+
+    .doc-header-badge {
+      display: inline-block; background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8;
+      padding: 4px 12px; border-radius: 999px; font-size: 11px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+    }
+    h1.doc-title {
+      font-size: 38px; font-weight: 800; letter-spacing: -1px;
+      color: #ffffff; margin-bottom: 12px; line-height: 1.2;
+    }
+    p.lead {
+      font-size: 16px; color: #94a3b8; margin-bottom: 32px;
+    }
+
+    /* Content Cards */
+    .content-card {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    h2.section-heading {
+      font-size: 22px; font-weight: 800; color: #f8fafc;
+      margin-bottom: 18px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid #1f2937; padding-bottom: 12px;
+    }
+    h3.sub-heading {
+      font-size: 16px; font-weight: 700; color: #38bdf8;
+      margin: 22px 0 10px 0;
+    }
+    p { margin-bottom: 14px; color: #cbd5e1; font-size: 14px; }
+    ul, ol { margin-left: 20px; margin-bottom: 16px; color: #cbd5e1; font-size: 14px; }
+    li { margin-bottom: 8px; }
+
+    /* Tables */
+    table {
+      width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #1f2937; padding: 12px 14px; text-align: left;
+    }
+    th {
+      background: #0b1120; color: #38bdf8; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;
+    }
+    tr:nth-child(even) { background: #0c1220; }
+    tr:hover { background: #131d33; }
+
+    /* Classification Badges */
+    .tech-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 6px;
+    }
+    .pill-algo { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill-nn { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .pill-index { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .pill-proto { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .pill-lib { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+
+    /* Accordion */
+    .version-accordion {
+      display: flex; flex-direction: column; gap: 14px; margin-top: 18px;
+    }
+    .version-card {
+      background: #0b1120; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
+    }
+    .version-header {
+      padding: 16px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      transition: background 0.15s ease;
+    }
+    .version-header:hover { background: #131d33; }
+    .version-pill { font-weight: 700; font-size: 14px; color: #f1f5f9; display: flex; align-items: center; gap: 8px; }
+    .version-status {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+      background: #1f2937; color: #94a3b8; border: 1px solid #374151;
+    }
+    .version-body {
+      padding: 18px 20px; border-top: 1px solid #1e293b; font-size: 13px; color: #cbd5e1; line-height: 1.6;
+    }
+
+    /* Diagram Wrap */
+    .diagram-wrap {
+      background: #0b1120; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; margin: 20px 0;
+      display: flex; justify-content: center; overflow-x: auto;
+    }
+
+    /* Code block */
+    pre {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 16px;
+      overflow-x: auto; font-size: 12px; margin: 12px 0; color: #e2e8f0;
+    }
+
+    .top-actions {
+      display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .btn-portal {
+      background: #1e293b; border: 1px solid #334155; color: #38bdf8; text-decoration: none;
+      padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;
+    }
+    .btn-portal:hover { background: #334155; color: white; transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+
+  <div class="docs-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="docs-sidebar">
+      <div class="brand">
+        <div class="brand-logo">FZ</div>
+        <div class="brand-name">FindZora Docs</div>
+      </div>
+
+      <div class="nav-group-title">1. Introduction</div>
+      <a href="#problem-statement" class="nav-link">Problem Statement</a>
+      <a href="#proposed-solution" class="nav-link">Proposed Solution</a>
+
+      <div class="nav-group-title">2. Terminology & Algorithms</div>
+      <a href="#classification-guide" class="nav-link">Topic & Technique Classification</a>
+      <a href="#algorithm-breakdown" class="nav-link">Mathematical Formulations</a>
+
+      <div class="nav-group-title">3. Technology & Architecture</div>
+      <a href="#frontend-tech" class="nav-link">Frontend: React vs Next vs HTML</a>
+      <a href="#backend-tech" class="nav-link">Backend: FastAPI & Uvicorn</a>
+      <a href="#system-architecture" class="nav-link">End-to-End Workflow Diagram</a>
+      <a href="#folder-structure" class="nav-link">Clean Dual-Dataset Hierarchy</a>
+
+      <div class="nav-group-title">4. Integration & Testing</div>
+      <a href="#api-specification" class="nav-link">API Specification & Endpoints</a>
+      <a href="#swagger-testing" class="nav-link">Why Swagger API Testing</a>
+      <a href="#modules-libraries" class="nav-link">Modules & Dependencies Matrix</a>
+
+      <div class="nav-group-title">5. Evolution & Defense</div>
+      <a href="#version-history" class="nav-link">Evolution Milestones (v1–v5)</a>
+      <a href="#viva-voce" class="nav-link">MCA Viva Voce Q&A Defense</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="docs-content">
+      <div class="top-actions">
+        <a href="/cameraman" class="btn-portal">📸 Open Cameraman Viewfinder</a>
+        <a href="/search" class="btn-portal">🔍 Open Attendee Search Portal</a>
+        <a href="/api-testing" class="btn-portal">⚡ Swagger API Testing</a>
+      </div>
+
+      <span class="doc-header-badge">Master Project Proposal & Technical Specification</span>
+      <h1 class="doc-title">FindZora: AI-Powered Real-Time Event Photo Discovery System</h1>
+      <p class="lead">
+        A Comprehensive Engineering Report, Academic Proposal, and Viva Voce Defense for MCA (Master of Computer Applications) Major Project.
+      </p>
+
+      <!-- 1. Problem Statement -->
+      <section id="problem-statement" class="content-card">
+        <h2 class="section-heading">1. Problem Statement</h2>
+        <p>
+          At modern public gatherings, cultural conventions, and Indian weddings, event photographers shoot anywhere between <strong>3,000 to 15,000 high-resolution photographs</strong>. Despite advancements in digital photography, the distribution process remains broken:
+        </p>
+        <ul>
+          <li><strong>The Delayed Delivery Paradox:</strong> Event attendees must wait days, weeks, or even months for Google Drive links, Dropbox archives, or physical albums. By the time photos arrive, the social media relevance has faded.</li>
+          <li><strong>Search Fatigue ("Needle in a Haystack"):</strong> Guests must manually browse thousands of thumbnails on mobile phones just to find the 5–10 photos they appear in.</li>
+          <li><strong>Real-World Lighting & Pose Occlusions:</strong> Unlike clean passport databases, event photography features crowded banquets, dark ambient lighting, sunglasses, side-profile poses, traditional attire, and rapid motion blur. Traditional pattern matching and Haar cascades fail completely in these environments.</li>
+        </ul>
+      </section>
+
+      <!-- 2. Proposed Solution -->
+      <section id="proposed-solution" class="content-card">
+        <h2 class="section-heading">2. Proposed Solution</h2>
+        <p>
+          <strong>FindZora</strong> introduces an on-premise, zero-friction edge architecture that operates without internet connectivity:
+        </p>
+        <ol>
+          <li><strong>Edge Cameraman Viewfinder (<code>/cameraman</code>):</strong> An in-browser camera application for smartphones or Wi-Fi cameras with mechanical shutter audio feedback, front/selfie lens toggling, and physical volume-button triggers. Photos stream directly to the local event server laptop over local Wi-Fi.</li>
+          <li><strong>Autonomous Real-Time Ingestion (<code>src/live_indexer.py</code>):</strong> A filesystem watcher detects incoming photos, runs deep face detection (RetinaFace), extracts 512-D normalized embeddings (ArcFace), and appends them to a binary vector index.</li>
+          <li><strong>Sub-Millisecond Biometric Search (<code>/search</code>):</strong> Built with React 18 and Axios. An attendee uploads a single selfie (or selects a sample reference figure). Using FAISS vector search, all 870+ faces are queried in <strong>under 4 milliseconds</strong>.</li>
+        </ol>
+      </section>
+
+      <!-- 3. Exact Distinction: Topics, Algorithms, Models & Techniques -->
+      <section id="classification-guide" class="content-card">
+        <h2 class="section-heading">3. Exact Technical Classification (Topics, Algorithms, Models & Techniques)</h2>
+        <p>
+          To avoid academic ambiguity during viva defense, here is the exact classification of every component used in FindZora:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Component Name</th>
+              <th>Exact Classification</th>
+              <th>What It Is & Academic Definition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RetinaFace</strong></td>
+              <td><span class="tech-pill pill-nn">Deep Neural Network</span></td>
+              <td>A Single-Stage Deep Convolutional Neural Network (CNN) featuring a Feature Pyramid Network (FPN) and Context Modules for pixel-level face localization and 5-point landmark extraction.</td>
+            </tr>
+            <tr>
+              <td><strong>ArcFace</strong></td>
+              <td><span class="tech-pill pill-nn">Deep Metric Model / Loss</span></td>
+              <td>Additive Angular Margin Loss ($\mathcal{L}_{\text{ArcFace}}$) applied to a ResNet-50 backbone. It maps facial biometric structures onto a 512-dimensional hypersphere.</td>
+            </tr>
+            <tr>
+              <td><strong>$L_2$ Normalization</strong></td>
+              <td><span class="tech-pill pill-algo">Mathematical Algorithm</span></td>
+              <td>A linear algebra normalization technique ($\vec{v} / \|\vec{v}\|_2$) that scales vector lengths to 1.0, enabling Euclidean dot products to strictly equal Cosine Similarity.</td>
+            </tr>
+            <tr>
+              <td><strong>Cosine Similarity</strong></td>
+              <td><span class="tech-pill pill-algo">Mathematical Metric</span></td>
+              <td>A metric computing the cosine of the angle between two multi-dimensional vectors: $\cos(\theta) = \frac{\vec{u} \cdot \vec{v}}{\|\vec{u}\| \|\vec{v}\|}$.</td>
+            </tr>
+            <tr>
+              <td><strong>FAISS (IndexFlatIP)</strong></td>
+              <td><span class="tech-pill pill-index">Vector Search Data Structure</span></td>
+              <td>Meta AI's high-performance C++ vector index using SIMD (AVX2/AVX-512) assembly optimizations for parallel inner-product matrix multiplication.</td>
+            </tr>
+            <tr>
+              <td><strong>Watchdog Observer</strong></td>
+              <td><span class="tech-pill pill-algo">OS Kernel Event Hook</span></td>
+              <td>A system-level filesystem event listener leveraging Windows <code>ReadDirectoryChangesW</code> API to detect file writes without CPU polling loops.</td>
+            </tr>
+            <tr>
+              <td><strong>WebRTC getUserMedia</strong></td>
+              <td><span class="tech-pill pill-proto">Hardware Browser API</span></td>
+              <td>A standardized W3C browser interface providing secure, direct hardware stream access to mobile front and back cameras.</td>
+            </tr>
+            <tr>
+              <td><strong>Web Audio API</strong></td>
+              <td><span class="tech-pill pill-proto">Browser Audio Synthesis API</span></td>
+              <td>High-fidelity browser audio pipeline used to decode and playback zero-latency mechanical DSLR mirror-slap acoustic waves.</td>
+            </tr>
+            <tr>
+              <td><strong>TLS / Self-Signed SSL</strong></td>
+              <td><span class="tech-pill pill-proto">Cryptographic Protocol</span></td>
+              <td>X.509 SSL encryption required by modern mobile browsers to allow camera hardware access over local non-localhost network IPs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 4. Deep Learning Formulations -->
+      <section id="algorithm-breakdown" class="content-card">
+        <h2 class="section-heading">4. Deep Learning Formulations & Why We Use Them</h2>
+        
+        <h3 class="sub-heading">A. Face Localization: RetinaFace</h3>
+        <p>
+          RetinaFace performs single-stage multi-task pixel localization. For each detected face, it outputs:
+        </p>
+        <ul>
+          <li>Bounding box coordinates: $[x, y, w, h]$</li>
+          <li>Five Biometric Landmarks: Left Eye, Right Eye, Nose Tip, Left Mouth Corner, Right Mouth Corner.</li>
+          <li><strong>Why:</strong> Unlike older Haar cascades or MTCNN, RetinaFace reliably detects small faces in banquet crowds and side profiles.</li>
+        </ul>
+
+        <h3 class="sub-heading">B. Feature Vectorization: ArcFace (512 Dimensions)</h3>
+        <p>
+          ArcFace (Additive Angular Margin Loss) penalizes the angle between the deep feature embedding and target weight on a hypersphere:
+        </p>
+        <div class="mono" style="background:#020617; padding:14px; border-radius:8px; border:1px solid #1e293b; margin:10px 0;">
+          L = -log( e^(s*cos(θ + m)) / (e^(s*cos(θ + m)) + Σ e^(s*cos(θ_j))) )
+        </div>
+        <p>
+          <strong>Why:</strong> Standard Softmax generates linear decision boundaries. ArcFace enforces geodesic angular margins ($m=0.5$), pulling faces of the same person tightly together while pushing different people far apart.
+        </p>
+
+        <h3 class="sub-heading">C. Vector Indexing: FAISS IndexFlatIP</h3>
+        <p>
+          When embeddings $\vec{u}$ and $\vec{v}$ are $L_2$-normalized ($\|\vec{u}\|_2 = 1$), their Inner Product equals Cosine Similarity:
+        </p>
+        <div class="mono" style="background:#020617; padding:14px; border-radius:8px; border:1px solid #1e293b; margin:10px 0;">
+          Cosine Similarity(u, v) = u • v
+        </div>
+        <p>
+          <strong>Why:</strong> Python loops over 1,000 photos take seconds. FAISS uses SIMD vectorization (AVX2/AVX-512) to compute the inner product across hundreds of faces simultaneously in <strong>2 to 4 milliseconds</strong>.
+        </p>
+      </section>
+
+      <!-- 5. Frontend Architecture -->
+      <section id="frontend-tech" class="content-card">
+        <h2 class="section-heading">5. Frontend Architecture: React 18 vs. Next.js vs. Plain HTML/CSS</h2>
+        <p>
+          A common viva question is why we chose React 18, and whether Next.js or plain HTML/CSS would be appropriate:
+        </p>
+        
+        <h3 class="sub-heading">A. Cameraman Viewfinder (<code>/cameraman</code>): Pure HTML5 + CSS3 + WebRTC</h3>
+        <p>
+          The Viewfinder interface is written in <strong>pure HTML5 and CSS3</strong> without any framework.
+          <br><strong>Why:</strong> The cameraman's phone needs maximum frame rates (60 FPS) and immediate hardware shutter triggering. Using a heavy JavaScript framework here would add unnecessary memory overhead. Direct Canvas manipulation and native Web Audio API guarantee instant response.
+        </p>
+
+        <h3 class="sub-heading">B. Attendee Search Portal (<code>/search</code>): React 18 + Axios + Babel</h3>
+        <p>
+          The Attendee Discovery portal is built with <strong>React 18</strong> using <code>useState</code>, <code>useEffect</code>, and <code>useRef</code>, paired with <strong>Axios</strong> for asynchronous REST communication.
+        </p>
+        <ul>
+          <li><strong>Why React.js instead of Plain HTML/CSS?</strong>
+            Search results require complex state: similarity sliders, dynamic target preview cards, live telemetry counters, photo zoom modals, and instant ZIP generation. React's Virtual DOM updates these elements smoothly without page refreshes.
+          </li>
+          <li><strong>Why Axios instead of native Fetch?</strong>
+            Axios provides automatic JSON parsing, request abort controllers, and transparent handling of <code>multipart/form-data</code> file uploads.
+          </li>
+          <li><strong>Why Standalone React 18 CDN instead of Next.js?</strong>
+            Next.js requires a background Node.js server daemon (`next start`), separate port management, and complex build steps. In an offline wedding hall running on a single laptop edge server, standalone React 18 is served directly from FastAPI, eliminating Node.js runtime bloat while delivering 100% of React's component reactivity!
+          </li>
+        </ul>
+      </section>
+
+      <!-- 6. Backend Architecture -->
+      <section id="backend-tech" class="content-card">
+        <h2 class="section-heading">6. Backend Architecture: Python 3.13, FastAPI & Uvicorn</h2>
+        <p>
+          The backend is engineered for high-concurrency asynchronous execution:
+        </p>
+        <ul>
+          <li><strong>FastAPI (ASGI):</strong> Chosen over Flask and Django because it runs on Starlette and Pydantic. It provides non-blocking asynchronous request handling (essential when deep learning models are executing in worker threads), automatic request validation, and native OpenAPI/Swagger generation.</li>
+          <li><strong>Uvicorn:</strong> A lightning-fast ASGI web server implementation powered by <code>uvloop</code> and <code>httptools</code>.</li>
+          <li><strong>Local SSL (HTTPS):</strong> Configured with automatically generated self-signed X.509 certificates. <em>Crucial Note:</em> Modern mobile operating systems (iOS and Android) strictly disable camera hardware access (<code>navigator.mediaDevices</code>) over unencrypted HTTP. Self-signed HTTPS allows cameramen and guests to use phone cameras across local Wi-Fi without internet.</li>
+        </ul>
+      </section>
+
+      <!-- 7. Complete System Workflow Diagram -->
+      <section id="system-architecture" class="content-card">
+        <h2 class="section-heading">7. Complete System Workflow Diagram</h2>
+        <p>Full architectural pipeline from cameraman shutter click to attendee retrieval:</p>
+        
+        <div class="diagram-wrap">
+          <div class="mermaid">
+flowchart TD
+    subgraph Phase1 ["Phase 1: Real-Time Cameraman Ingestion"]
+        MobilePhone["Photographer Phone / Camera\n(HTTPS Viewfinder /cameraman)"] -->|Shutter Click / Vol Button| PostUpload["POST /api/upload"]
+        PostUpload --> IncomingDir["dataset/Primary_Dataset_Live/incoming/\n(Staging Queue)"]
+        IncomingDir --> Watcher["Live Indexer Daemon\n(src/live_indexer.py)"]
+        Watcher --> Detector["RetinaFace (Face Detection & Landmarks)"]
+        Detector --> Extractor["ArcFace (512-D Deep Vectors)"]
+        Extractor --> VectorSave["index/embeddings.npy & index/faiss.index"]
+        Extractor --> MetaSave["index/metadata.json"]
+        Watcher -->|Move Photo| LiveIndexed["dataset/Primary_Dataset_Live/indexed/\n(Indexed Storage)"]
+    end
+
+    subgraph Phase2 ["Phase 2: Sub-Millisecond Search (React 18 + Axios)"]
+        Attendee["Attendee Selfie / Demo Target\n(/search)"] -->|Axios POST| SearchAPI["POST /api/search"]
+        SearchAPI --> QueryExtract["Query Vectorization (512-D)"]
+        QueryExtract --> FAISS["FAISS IndexFlatIP\n(Matrix Inner Product)"]
+        VectorSave -.-> FAISS
+        FAISS -->|Cosine Scores >= Threshold| RankedMatches["Ranked Photo Cards"]
+        LiveIndexed -.->|Serve Files| RankedMatches
+        PrimaryDB["dataset/Primary_Dataset/\n(239 Event Photos)"] -.->|Serve Files| RankedMatches
+    end
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Clean Folder Hierarchy -->
+      <section id="folder-structure" class="content-card">
+        <h2 class="section-heading">8. Clean Dual-Dataset Folder Layout</h2>
+        <pre class="mono">
+D:\findzora\
+├── backend/
+│   ├── api.py               # Main FastAPI server (Cameraman, Search, Endpoints)
+│   ├── api_html.py          # Viewfinder templates & audio encoder helpers
+│   ├── config.py            # Central configuration & path resolver
+│   ├── engine.py            # RetinaFace + ArcFace + FAISS core engine
+│   ├── static_search.html   # React 18 + Axios Search Application
+│   └── docs.html            # Master Documentation & Viva Voce Portal
+│
+├── dataset/
+│   ├── Primary_Dataset/     # 239 event, wedding & celebrity photographs
+│   ├── Primary_Dataset_Live/# Real-Time Cameraman Pipeline
+│   │   ├── incoming/        # Staging queue (photos arriving from mobile camera)
+│   │   └── indexed/         # Permanently indexed cameraman photos
+│   └── query/               # Attendee query selfies & sample figures for demo
+│
+├── index/
+│   ├── embeddings.npy       # (873, 512) ArcFace matrix
+│   ├── metadata.json        # 873 face records with landmarks & bounding boxes
+│   └── faiss.index          # Binary FAISS vector search index
+│
+├── certs/                   # Self-signed SSL certificates for mobile HTTPS
+├── src/                     # Helper utilities (live_indexer.py, dslr_loud.wav)
+└── docs/                    # Academic project report markdown files
+        </pre>
+      </section>
+
+      <!-- 9. API Specification & Endpoints -->
+      <section id="api-specification" class="content-card">
+        <h2 class="section-heading">9. RESTful API Specification & How It Is Connected</h2>
+        <p>Every interaction between the frontend clients and the backend server uses standard RESTful HTTP endpoints:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Parameters</th>
+              <th>Response Payload & Functionality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/cameraman</code></td>
+              <td>None</td>
+              <td>Serves the HTML5/CSS3 Viewfinder with Web Audio shutter sounds and WebRTC camera stream.</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td><code>/api/upload</code></td>
+              <td><code>files: List[UploadFile]</code></td>
+              <td>Ingests camera captures into <code>dataset/Primary_Dataset_Live/incoming/</code>.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/search</code></td>
+              <td><code>?q=filename</code> (Optional)</td>
+              <td>Serves the React 18 + Axios Attendee Discovery Portal with image zoom and ZIP export.</td>
+            </tr>
+            <tr>
+              <td><code>POST</code></td>
+              <td><code>/api/search</code></td>
+              <td><code>file</code>, <code>query_filename</code>, <code>threshold</code>, <code>top_k</code></td>
+              <td>Runs 512-D query extraction against FAISS; returns ranked photo matches in &lt;4 ms.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api/stats</code></td>
+              <td>None</td>
+              <td>Returns live JSON telemetry (total photos, indexed faces, incoming queue size).</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api/queries</code></td>
+              <td>None</td>
+              <td>Returns the list of available reference demo figures in <code>dataset/query/</code>.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/photos/{filename}</code></td>
+              <td>Path parameter</td>
+              <td>Locates and streams high-res event photographs from Primary or Live indexed datasets.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/docs</code></td>
+              <td>None</td>
+              <td>Serves this comprehensive master technical report and viva defense portal.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/api-testing</code></td>
+              <td>None</td>
+              <td>Interactive OpenAPI/Swagger developer documentation for testing backend endpoints.</td>
+            </tr>
+            <tr>
+              <td><code>GET</code></td>
+              <td><code>/favicon.ico</code></td>
+              <td>None</td>
+              <td>Serves inline SVG camera favicon (<code>📸</code>), preventing browser 404 logs.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 10. Why Swagger API Testing -->
+      <section id="swagger-testing" class="content-card">
+        <h2 class="section-heading">10. Why Swagger API Testing Was Implemented</h2>
+        <p>
+          FastAPI natively generates OpenAPI-compliant Swagger documentation. In FindZora:
+        </p>
+        <ul>
+          <li><strong>Separation of Concerns:</strong> The primary <code>/docs</code> route is reserved for this comprehensive student project report, mathematical models, and architectural diagrams. Swagger API testing was moved to <strong><code>/api-testing</code></strong>.</li>
+          <li><strong>Isolated Backend Testing:</strong> During development and project evaluation, examiners can test individual endpoints (such as <code>POST /api/search</code> or <code>GET /api/stats</code>) with raw JSON payloads and file uploads directly in the browser without needing Postman or frontend UI interactions.</li>
+        </ul>
+      </section>
+
+      <!-- 11. Modules & Dependencies Matrix -->
+      <section id="modules-libraries" class="content-card">
+        <h2 class="section-heading">11. Modules, Libraries & Dependencies Matrix</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Library / Package</th>
+              <th>Category</th>
+              <th>Purpose in FindZora</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>fastapi</code></td>
+              <td>Backend Web Framework</td>
+              <td>Async REST API routing, request validation, and OpenAPI documentation generation.</td>
+            </tr>
+            <tr>
+              <td><code>uvicorn</code></td>
+              <td>ASGI Server</td>
+              <td>High-performance asynchronous server engine running the web app over HTTPS.</td>
+            </tr>
+            <tr>
+              <td><code>deepface</code></td>
+              <td>Computer Vision Wrapper</td>
+              <td>Orchestrates facial recognition pipelines (model weights caching, preprocessing).</td>
+            </tr>
+            <tr>
+              <td><code>retinaface</code> / <code>tf-keras</code></td>
+              <td>Face Detection Model</td>
+              <td>Deep convolutional neural network for locating faces and 5 facial landmarks.</td>
+            </tr>
+            <tr>
+              <td><code>arcface</code></td>
+              <td>Deep Metric Embedding</td>
+              <td>Extracts 512-dimensional biometric feature vectors using additive angular margin loss.</td>
+            </tr>
+            <tr>
+              <td><code>faiss-cpu</code></td>
+              <td>Vector Search Engine</td>
+              <td>Meta AI's SIMD-vectorized library for sub-millisecond inner product nearest neighbor search.</td>
+            </tr>
+            <tr>
+              <td><code>opencv-python</code></td>
+              <td>Image Processing</td>
+              <td>Decodes image buffers, handles color-space conversions (BGR to RGB), and crops facial areas.</td>
+            </tr>
+            <tr>
+              <td><code>numpy</code></td>
+              <td>Scientific Computing</td>
+              <td>Array manipulation, $L_2$ vector normalization, and binary file I/O (<code>embeddings.npy</code>).</td>
+            </tr>
+            <tr>
+              <td><code>watchdog</code></td>
+              <td>Filesystem Observer</td>
+              <td>Monitors <code>dataset/Primary_Dataset_Live/incoming/</code> for real-time cameraman photos.</td>
+            </tr>
+            <tr>
+              <td><code>cryptography</code></td>
+              <td>Security & Network</td>
+              <td>Generates self-signed X.509 SSL certificates to enable mobile browser camera access.</td>
+            </tr>
+            <tr>
+              <td><code>axios</code></td>
+              <td>Frontend HTTP Client</td>
+              <td>Promise-based asynchronous HTTP client used in React for non-blocking API requests.</td>
+            </tr>
+            <tr>
+              <td><code>jszip</code></td>
+              <td>Client-side Compression</td>
+              <td>Packages all matching attendee photographs into a single `.zip` file inside the browser.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 12. Version Evolution -->
+      <section id="version-history" class="content-card">
+        <h2 class="section-heading">12. Version Evolution Milestones (v1 to v5)</h2>
+        <p>Click any milestone to inspect problems encountered and engineering solutions:</p>
+
+        <div class="version-accordion">
+          <!-- V1 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 1: Linear Single-Pass Recognition</span>
+              <span class="version-status">Legacy</span>
+            </div>
+            <div class="version-body" style="display:none;">
+              <strong>Problem:</strong> Processed photos sequentially on-the-fly during each query. Searching 30 images took 183 seconds (~3 minutes).<br>
+              <strong>Solution:</strong> Established the necessity for offline batch embedding pre-computation and persistent vector indexing.
+            </div>
+          </div>
+
+          <!-- V2 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 2: Persistent Vector Embedding Index</span>
+              <span class="version-status">Milestone</span>
+            </div>
+            <div class="version-body" style="display:none;">
+              <strong>Problem:</strong> RetinaFace threw <code>NoneType</code> crashes on extreme profile angles. NumPy dot-product searches scaled poorly as dataset grew.<br>
+              <strong>Solution:</strong> Added <code>_to_point()</code> landmark validation, generated <code>embeddings.npy</code> and <code>metadata.json</code>, reducing search latency to 32 milliseconds.
+            </div>
+          </div>
+
+          <!-- V3 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 3: Live Cameraman Ingestion & In-Browser Viewfinder</span>
+              <span class="version-status">Hardware Edge</span>
+            </div>
+            <div class="version-body" style="display:none;">
+              <strong>Problem:</strong> Mobile browsers blocked camera access over plain HTTP (<code>getUserMedia is undefined</code>). Photographers needed hands-free volume triggers.<br>
+              <strong>Solution:</strong> Added automatic self-signed SSL (HTTPS), volume key listener, front/back lens flip, and mechanical DSLR mirror-slap shutter acoustics.
+            </div>
+          </div>
+
+          <!-- V4 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 4: Backend Consolidation & Dual-Dataset Architecture</span>
+              <span class="version-status">Architecture</span>
+            </div>
+            <div class="version-body" style="display:none;">
+              <strong>Problem:</strong> Photos were scattered across temporary folders, leading to ghost metadata records and 404 errors during search.<br>
+              <strong>Solution:</strong> Unified the backend into <code>backend/</code>, established <code>Primary_Dataset/</code> and <code>Primary_Dataset_Live/</code>, pruned ghost entries, and indexed 873 verified faces.
+            </div>
+          </div>
+
+          <!-- V5 -->
+          <div class="version-card">
+            <div class="version-header" onclick="toggleAccordion(this)">
+              <span class="version-pill">● Version 5: React 18 + Axios Search & Biometric Scanner</span>
+              <span class="version-status" style="background:rgba(56,189,248,0.15); color:#38bdf8; border-color:rgba(56,189,248,0.3);">Current</span>
+            </div>
+            <div class="version-body">
+              <strong>Features Added:</strong>
+              <ul style="margin-top:6px;">
+                <li>Modern React 18 client powered by Axios for async API queries.</li>
+                <li>Biometric laser scanning overlay with face oval guide.</li>
+                <li>Interactive image zoom pop-up modal (up to 300% zoom).</li>
+                <li>One-click <strong>"Download All as ZIP"</strong> using JSZip.</li>
+                <li>Clear Screen actions (<strong>"🧹 Clear Screen"</strong> & <strong>"✕ Clear Results"</strong>).</li>
+                <li>Separate Swagger testing suite moved to <code>/api-testing</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. Viva Voce Defense -->
+      <section id="viva-voce" class="content-card">
+        <h2 class="section-heading">13. MCA Viva Voce: Student Evaluation Defense</h2>
+        
+        <h3 class="sub-heading">Q1: How does your system guarantee sub-millisecond search across thousands of photos?</h3>
+        <p>
+          <strong>Answer:</strong> By separating <em>Ingestion</em> from <em>Querying</em>. During ingestion, heavy convolutional operations (RetinaFace + ArcFace) run once, producing 512-D normalized vectors. During search, FAISS uses SIMD AVX2 vectorized CPU assembly instructions to perform inner product comparisons against all indexed vectors simultaneously in under 4 milliseconds.
+        </p>
+
+        <h3 class="sub-heading">Q2: Why did you not use a relational SQL database for storing embeddings?</h3>
+        <p>
+          <strong>Answer:</strong> SQL databases use B-Tree indexes optimized for scalar values. Searching in a 512-dimensional hypersphere requires continuous vector space similarity calculations. FAISS is specifically engineered for memory-aligned high-dimensional vector search and is 500x faster than relational SQL queries.
+        </p>
+
+        <h3 class="sub-heading">Q3: How do you address false positives in wedding events?</h3>
+        <p>
+          <strong>Answer:</strong> ArcFace's additive angular margin ($m=0.5$) forces distinct individuals into well-separated clusters. The system provides an interactive similarity threshold slider ($0.20 - 0.70$), allowing sensitivity adjustment between strict frontal matches ($\ge 0.50$) and broader profile/sunglass matches ($0.30 - 0.40$).
+        </p>
+
+        <h3 class="sub-heading">Q4: Why was React 18 used via CDN rather than Next.js?</h3>
+        <p>
+          <strong>Answer:</strong> Next.js introduces a Node.js server dependency and dual-port deployment complexity. FindZora is designed as an autonomous local edge system that runs directly on an event photographer's laptop without internet. Embedding React 18 via CDN directly into FastAPI delivers complete component reactivity while keeping the entire stack self-contained in Python.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleAccordion(header) {
+      const body = header.nextElementSibling;
+      const isOpen = body.style.display !== 'none';
+      body.style.display = isOpen ? 'none' : 'block';
+    }
+  </script>
+</body>
+</html>

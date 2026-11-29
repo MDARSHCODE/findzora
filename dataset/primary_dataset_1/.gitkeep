@@ -1,0 +1,4 @@
+# dataset/.gitkeep
+# This file keeps the dataset/ directory tracked by Git
+# while preventing actual photographs from being committed.
+# See .gitignore for the exclusion rules.

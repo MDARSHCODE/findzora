@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FindZora – Search. Discover. Remember.</title>
+  <link rel="icon" href="/logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    /* ═══════════════════════════════════════════
+       CSS CUSTOM PROPERTIES & RESETS
+    ═══════════════════════════════════════════ */
+    :root {
+      --sidebar-w: 220px;
+      --sidebar-bg: #0d1021;
+      --sidebar-border: rgba(255,255,255,0.06);
+      --main-bg: #0b0e1a;
+      --card-bg: rgba(16, 20, 38, 0.72);
+      --card-border: rgba(255,255,255,0.07);
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-light: #a78bfa;
+      --accent-glow: rgba(124, 58, 237, 0.3);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #475569;
+      --success: #10b981;
+      --danger: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--main-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* Ambient background graphics */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.16) 0%, rgba(99, 102, 241, 0.08) 40%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -15%;
+      left: 10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(14, 165, 233, 0.06) 45%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════
+       CSS ICONS — No emoji, no image icons
+       Built entirely from CSS shapes & SVGs
+    ═══════════════════════════════════════════ */
+
+    /* Home icon */
+    .icon-home {
+      width: 18px; height: 18px; position: relative; display: inline-flex;
+      align-items: flex-end; justify-content: center; flex-shrink: 0;
+    }
+    .icon-home::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 9px solid currentColor;
+    }
+    .icon-home::after {
+      content: '';
+      width: 12px; height: 9px;
+      background: currentColor;
+      border-radius: 1px 1px 0 0;
+      margin-top: 4px;
+    }
+
+    /* Gallery / Image icon */
+    .icon-gallery {
+      width: 18px; height: 18px;
+      border: 2px solid currentColor;
+      border-radius: 3px; display: inline-block;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-gallery::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 7px;
+      background: currentColor;
+      clip-path: polygon(0 100%, 35% 30%, 60% 65%, 75% 40%, 100% 100%);
+    }
+    .icon-gallery::after {
+      content: '';
+      position: absolute; top: 2px; right: 3px;
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Heart / Favorites icon */
+    .icon-heart {
+      width: 18px; height: 18px; display: inline-flex;
+      align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-heart svg { width: 18px; height: 18px; fill: currentColor; }
+
+    /* Settings / Gear icon */
+    .icon-settings {
+      width: 18px; height: 18px; position: relative; display: inline-block;
+      flex-shrink: 0;
+    }
+    .icon-settings::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+    }
+    .icon-settings::after {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px; height: 18px;
+      background: 
+        radial-gradient(circle, transparent 4px, currentColor 4px, currentColor 5.5px, transparent 5.5px),
+        conic-gradient(
+          from 0deg, transparent 30deg, currentColor 30deg, currentColor 50deg, transparent 50deg,
+          transparent 90deg, currentColor 90deg, currentColor 110deg, transparent 110deg,
+          transparent 150deg, currentColor 150deg, currentColor 170deg, transparent 170deg,
+          transparent 210deg, currentColor 210deg, currentColor 230deg, transparent 230deg,
+          transparent 270deg, currentColor 270deg, currentColor 290deg, transparent 290deg,
+          transparent 330deg, currentColor 330deg, currentColor 350deg, transparent 350deg
+        );
+      border-radius: 50%;
+    }
+
+    /* Search / Magnifier icon — CSS only */
+    .icon-search-css {
+      width: 18px; height: 18px; display: inline-block;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-search-css::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 12px; height: 12px;
+      border: 2.5px solid currentColor;
+      border-radius: 50%;
+    }
+    .icon-search-css::after {
+      content: '';
+      position: absolute; bottom: 0; right: 0;
+      width: 2.5px; height: 7px;
+      background: currentColor;
+      border-radius: 2px;
+      transform: rotate(-45deg);
+      transform-origin: top center;
+      top: 10px; left: 10px;
+    }
+
+    /* Upload cloud icon — CSS */
+    .icon-upload {
+      width: 32px; height: 28px; display: inline-block;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-upload::before {
+      content: '';
+      position: absolute; bottom: 0; left: 2px; right: 2px; top: 8px;
+      border: 2px solid currentColor;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+    }
+    .icon-upload::after {
+      content: '';
+      position: absolute; top: 0; left: 50%;
+      transform: translateX(-50%);
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 8px solid currentColor;
+    }
+
+    /* Download arrow */
+    .icon-download {
+      width: 16px; height: 16px; display: inline-block;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-download::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 2px; height: 10px; background: currentColor;
+    }
+    .icon-download::after {
+      content: '';
+      position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid currentColor;
+    }
+
+    /* Shield icon */
+    .icon-shield {
+      width: 18px; height: 20px; display: inline-block;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-shield::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: currentColor;
+      clip-path: polygon(50% 0%, 100% 15%, 100% 60%, 50% 100%, 0% 60%, 0% 15%);
+    }
+    .icon-shield::after {
+      content: '';
+      position: absolute; top: 5px; left: 4px; right: 4px; bottom: 7px;
+      background: var(--sidebar-bg);
+      clip-path: polygon(50% 0%, 100% 20%, 100% 65%, 50% 100%, 0% 65%, 0% 20%);
+    }
+
+    /* Close / X button */
+    .icon-x {
+      display: inline-block; width: 14px; height: 14px;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-x::before, .icon-x::after {
+      content: '';
+      position: absolute; top: 50%; left: 0; right: 0;
+      height: 2px; background: currentColor; border-radius: 1px;
+    }
+    .icon-x::before { transform: translateY(-50%) rotate(45deg); }
+    .icon-x::after  { transform: translateY(-50%) rotate(-45deg); }
+
+    /* Chevron right */
+    .icon-chevron {
+      display: inline-block; width: 7px; height: 12px;
+      position: relative; flex-shrink: 0;
+    }
+    .icon-chevron::before, .icon-chevron::after {
+      content: '';
+      position: absolute; left: 0; width: 8px; height: 2px;
+      background: currentColor; border-radius: 1px;
+    }
+    .icon-chevron::before { top: 3px; transform: rotate(40deg); }
+    .icon-chevron::after  { bottom: 3px; transform: rotate(-40deg); }
+
+    /* Zoom in icon */
+    .icon-zoom-in {
+      display: inline-block; width: 16px; height: 16px; position: relative;
+    }
+    .icon-zoom-in::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 11px; height: 11px;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+    }
+    .icon-zoom-in::after {
+      content: '';
+      position: absolute; bottom: 0; right: 0;
+      width: 2px; height: 7px;
+      background: currentColor;
+      border-radius: 1px;
+      transform: rotate(-45deg);
+      transform-origin: top;
+      top: 8px; left: 9px;
+    }
+
+    /* ═══════════════════════════════════════════
+       APP SHELL LAYOUT
+    ═══════════════════════════════════════════ */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════
+       LEFT SIDEBAR
+    ═══════════════════════════════════════════ */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      padding: 20px 14px;
+    }
+
+    .sidebar-logo-wrap {
+      padding: 4px 6px 20px 6px;
+      border-bottom: 1px solid var(--sidebar-border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo-wrap img {
+      width: 150px;
+      height: auto;
+      display: block;
+    }
+
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      letter-spacing: -0.1px;
+    }
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.05);
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background: rgba(124, 58, 237, 0.18);
+      color: var(--accent-light);
+      font-weight: 600;
+    }
+    .nav-btn .nav-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-privacy {
+      background: rgba(124, 58, 237, 0.08);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .sidebar-privacy .shield-wrap {
+      width: 32px; height: 32px;
+      background: rgba(124, 58, 237, 0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 8px;
+      color: var(--accent-light);
+    }
+    .sidebar-privacy-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .sidebar-privacy-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT AREA
+    ═══════════════════════════════════════════ */
+    .main-viewport {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ═══════════════════════════════════════════
+       HERO BANNER WITH BACKGROUND IMAGE
+    ═══════════════════════════════════════════ */
+    .hero-section {
+      position: relative;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 0 36px;
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('/hero-bg.jpg') center center / cover no-repeat;
+      z-index: 0;
+    }
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(10, 12, 28, 0.90) 0%,
+        rgba(13, 10, 35, 0.75) 55%,
+        rgba(0,0,0,0.3) 100%
+      );
+      z-index: 1;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 36px 0;
+      gap: 32px;
+    }
+    .hero-text-col {
+      flex: 1;
+      max-width: 520px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: rgba(124, 58, 237, 0.12);
+      padding: 4px 12px;
+      border-radius: 100px;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .hero-title-purple {
+      background: linear-gradient(135deg, #a78bfa 0%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: 15px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 6px;
+    }
+    .hero-desc {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    .hero-stats-row {
+      display: flex;
+      gap: 24px;
+    }
+    .hero-stat {
+      text-align: left;
+    }
+    .hero-stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .hero-stat-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    /* Polaroid Fan (right side of hero) */
+    .hero-polaroid-col {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      flex-shrink: 0;
+    }
+    .polaroid {
+      position: absolute;
+      width: 130px;
+      background: white;
+      padding: 7px 7px 24px 7px;
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.5);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+    .polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+    .polaroid.p1 { top: 20px; left: 10px; transform: rotate(-11deg); z-index: 1; }
+    .polaroid.p2 { top: 10px; left: 44px; transform: rotate(0deg); z-index: 3; }
+    .polaroid.p3 { top: 24px; left: 80px; transform: rotate(10deg); z-index: 2; }
+    .hero-polaroid-col:hover .p1 { transform: rotate(-17deg) translate(-10px, 6px); }
+    .hero-polaroid-col:hover .p2 { transform: rotate(0deg) translate(0, -8px); }
+    .hero-polaroid-col:hover .p3 { transform: rotate(16deg) translate(10px, 6px); }
+
+    /* ═══════════════════════════════════════════
+       CONTENT WRAPPER BELOW HERO
+    ═══════════════════════════════════════════ */
+    .content-area {
+      flex: 1;
+      padding: 28px 36px 90px 36px;
+      background: var(--main-bg);
+    }
+
+    /* ═══════════════════════════════════════════
+       TOP HEADER SEARCH BAR (inside content area)
+    ═══════════════════════════════════════════ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .search-field-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 520px;
+    }
+    .search-field-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+    .search-field {
+      width: 100%;
+      padding: 11px 16px 11px 44px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 100px;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: var(--transition);
+    }
+    .search-field::placeholder { color: var(--text-muted); }
+    .search-field:focus {
+      border-color: rgba(124, 58, 237, 0.5);
+      background: rgba(124, 58, 237, 0.06);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+    .avatar-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.4);
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       UPLOAD / DRAG DROP ZONE
+    ═══════════════════════════════════════════ */
+    .upload-zone {
+      border: 1.5px dashed rgba(255,255,255,0.12);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      background: rgba(124, 58, 237, 0.04);
+      margin-bottom: 28px;
+    }
+    .upload-zone:hover {
+      border-color: rgba(124, 58, 237, 0.4);
+      background: rgba(124, 58, 237, 0.08);
+    }
+    .upload-zone.has-file {
+      border-color: rgba(124, 58, 237, 0.5);
+      border-style: solid;
+    }
+    .upload-zone-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .upload-icon-box {
+      width: 52px; height: 52px;
+      background: rgba(124, 58, 237, 0.12);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-light);
+      flex-shrink: 0;
+    }
+    .upload-label { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+    .upload-sublabel { font-size: 12px; color: var(--text-muted); }
+    .upload-zone-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-selfie {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-selfie:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.18);
+    }
+    .btn-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      background: var(--accent);
+      border: none;
+      border-radius: 100px;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 6px 20px var(--accent-glow); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn-primary:disabled:hover { background: var(--accent); }
+
+    /* ═══════════════════════════════════════════
+       RESULTS SECTION
+    ═══════════════════════════════════════════ */
+    .results-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .results-heading-group { display: flex; align-items: center; gap: 10px; }
+    .results-accent-bar {
+      width: 4px; height: 24px;
+      background: var(--accent);
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .results-heading { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+    .results-subheading { font-size: 12.5px; color: var(--text-muted); font-weight: 400; margin-top: 2px; }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.09);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .filter-chip:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .sort-select {
+      padding: 7px 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .sort-select:hover { border-color: rgba(255,255,255,0.18); }
+    .btn-clear {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: 8px;
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-clear:hover { background: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.5); color: white; }
+
+    /* ═══════════════════════════════════════════
+       SPLIT RESULTS LAYOUT
+    ═══════════════════════════════════════════ */
+    .split-layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+    .photos-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+    }
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid transparent;
+      transition: var(--transition);
+      background: #111827;
+    }
+    .photo-card:hover {
+      border-color: rgba(124, 58, 237, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.6);
+    }
+    .photo-card.selected {
+      border-color: var(--accent-light);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.4), 0 10px 28px rgba(0,0,0,0.6);
+    }
+    .photo-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .photo-card:hover img { transform: scale(1.03); }
+    .photo-score {
+      position: absolute;
+      top: 8px; left: 8px;
+      background: rgba(10,12,28,0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #c4b5fd;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+    .photo-heart-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: rgba(10,12,28,0.75);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      color: var(--text-secondary);
+    }
+    .photo-heart-btn:hover, .photo-heart-btn.fav { background: rgba(239,68,68,0.2); color: #fb7185; }
+
+    /* Detail Pane */
+    .detail-pane {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: sticky;
+      top: 20px;
+      backdrop-filter: blur(16px);
+    }
+    .detail-img-frame {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #0a0d1a;
+      cursor: pointer;
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .detail-img-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .detail-img-frame:hover img { transform: scale(1.04); }
+    .detail-zoom-hint {
+      position: absolute;
+      bottom: 8px; right: 8px;
+      background: rgba(10,12,28,0.8);
+      backdrop-filter: blur(6px);
+      color: var(--text-secondary);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 100px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .detail-filename {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+    .detail-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-family: 'Inter', monospace;
+    }
+    .detail-action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .btn-save-detail {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-save-detail:hover { background: rgba(255,255,255,0.1); }
+    .btn-save-detail.saved { color: #fb7185; border-color: rgba(251,113,133,0.3); }
+    .btn-download-detail {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .btn-download-detail:hover { background: var(--accent-hover); }
+    .quick-actions-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .quick-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px;
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border-top: 1px solid var(--card-border);
+    }
+    .quick-action-row:hover { background: rgba(255,255,255,0.04); color: var(--text-primary); }
+    .quick-action-left { display: flex; align-items: center; gap: 8px; }
+
+    /* ═══════════════════════════════════════════
+       SETTINGS PAGE
+    ═══════════════════════════════════════════ */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 900px;
+    }
+    @media (max-width: 700px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    .settings-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
+    .settings-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+    .settings-save-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(124, 58, 237, 0.08);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      margin-top: 14px;
+    }
+    .settings-save-bar.unsaved {
+      background: rgba(245, 158, 11, 0.09);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .settings-save-bar.saved {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .save-status-text {
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .save-status-text.unsaved { color: #fbbf24; }
+    .save-status-text.saved { color: #34d399; }
+    .btn-settings-save {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .btn-settings-save:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-settings-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .btn-settings-reset:hover { background: rgba(255,255,255,0.12); color: white; }
+    .settings-card-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-top: 1px solid var(--card-border);
+    }
+    .settings-row-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+    .settings-row-value { font-size: 13px; font-weight: 600; color: var(--accent-light); }
+    .range-input {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      outline: none;
+      margin: 8px 0 4px;
+    }
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .range-hint { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-top: 1px solid var(--card-border);
+    }
+    .toggle-label { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+    .toggle-switch {
+      width: 40px; height: 22px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: white;
+      transition: var(--transition);
+    }
+    .toggle-switch.on { background: var(--accent); }
+    .toggle-switch.on::after { left: 21px; }
+    .info-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      margin-bottom: 8px;
+    }
+    .info-badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+    .stat-metric-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-metric-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-metric-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent-light);
+      letter-spacing: -1px;
+    }
+    .stat-metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: var(--radius-sm);
+      color: var(--accent-light);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: var(--transition);
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 12px;
+      margin-right: 8px;
+    }
+    .link-btn:hover { background: rgba(124, 58, 237, 0.2); border-color: var(--accent); color: white; }
+
+    /* ═══════════════════════════════════════════
+       CAMERA MODAL
+    ═══════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.9);
+      backdrop-filter: blur(16px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .camera-box {
+      width: 100%;
+      max-width: 420px;
+      background: #0a0d1a;
+      border-radius: 24px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid rgba(167,139,250,0.3);
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.3);
+    }
+    .camera-video-wrap {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+    }
+    .camera-video-wrap video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+    .face-oval {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      width: 200px; height: 260px;
+      border: 2px solid rgba(167,139,250,0.7);
+      border-radius: 50%;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.38);
+      pointer-events: none;
+    }
+    .face-corners {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -55%);
+      width: 200px; height: 260px;
+      pointer-events: none;
+    }
+    .face-corners::before,
+    .face-corners::after,
+    .face-corner-extra::before,
+    .face-corner-extra::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: #a78bfa;
+      border-style: solid;
+    }
+    .face-corners::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 2px 0 0 0; }
+    .face-corners::after  { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 2px 0 0; }
+    .face-corner-extra::before { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 2px; }
+    .face-corner-extra::after  { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 2px 0; }
+    .laser-scan {
+      position: absolute; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(167,139,250,0.9), transparent);
+      box-shadow: 0 0 10px rgba(167,139,250,0.5);
+      animation: scanMove 2s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes scanMove {
+      0%   { top: 20%; opacity: 0.3; }
+      50%  { opacity: 1; }
+      100% { top: 80%; opacity: 0.3; }
+    }
+    .camera-hud {
+      position: absolute; bottom: 14px; left: 0; right: 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: rgba(167,139,250,0.9);
+      pointer-events: none;
+    }
+    .camera-controls {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: #0a0d1a;
+    }
+    .snap-btn {
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      background: white;
+      border: 4px solid #a78bfa;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.4);
+      transition: transform 0.1s;
+    }
+    .snap-btn:active { transform: scale(0.9); }
+    .snap-btn-inner {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .camera-cancel-btn {
+      padding: 10px 22px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .camera-cancel-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+
+    /* ═══════════════════════════════════════════
+       LIGHTBOX ZOOM
+    ═══════════════════════════════════════════ */
+    .lightbox-toolbar {
+      position: absolute;
+      top: 20px;
+      display: flex;
+      gap: 8px;
+    }
+    .lightbox-btn {
+      padding: 7px 16px;
+      background: rgba(14,18,36,0.9);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 100px;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .lightbox-btn:hover { background: rgba(30,36,60,0.95); }
+    .lightbox-btn.close { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #f87171; }
+    .lightbox-btn.close:hover { background: rgba(239,68,68,0.3); color: white; }
+    .lightbox-img {
+      max-width: 90vw;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+      transition: transform 0.15s ease-out;
+    }
+
+    /* ═══════════════════════════════════════════
+       MOBILE BOTTOM NAV (< 900px)
+    ═══════════════════════════════════════════ */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 62px;
+      background: rgba(10, 12, 28, 0.97);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      z-index: 500;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 4px;
+    }
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 10px;
+      background: none;
+      border: none;
+      font-family: inherit;
+      transition: var(--transition);
+      border-radius: 10px;
+      flex: 1;
+    }
+    .mobile-nav-item:hover { color: var(--text-secondary); }
+    .mobile-nav-item.active { color: var(--accent-light); }
+    .mobile-nav-icon-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px; height: 24px;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ═══════════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+      .main-viewport { margin-left: 0; }
+      .hero-section { padding: 0 20px; }
+      .hero-title { font-size: 30px; }
+      .hero-polaroid-col { display: none; }
+      .content-area { padding: 20px 18px 80px; }
+      .upload-zone { flex-direction: column; align-items: stretch; }
+      .upload-zone-right { justify-content: stretch; }
+      .btn-selfie, .btn-primary { flex: 1; justify-content: center; }
+      .split-layout { flex-direction: column; }
+      .detail-pane { display: none; }
+      .photos-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .topbar { gap: 10px; }
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-stats-row { gap: 14px; }
+      .hero-stat-num { font-size: 18px; }
+    }
+
+    /* Post-selfie scanning overlay on preview */
+    .scan-overlay-wrap {
+      position: relative;
+      display: inline-block;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .scan-overlay-wrap img {
+      display: block;
+      width: 52px; height: 52px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    .scan-overlay-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(124,58,237,0.5) 50%,
+        transparent 100%
+      );
+      animation: scanOverlay 1.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes scanOverlay {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    .scan-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(167,139,250,0.4);
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #a78bfa;
+      letter-spacing: 0.5px;
+      animation: pulse 1s ease-in-out infinite alternate;
+    }
+    .scan-status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #a78bfa;
+      animation: pulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      0%   { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* Share button */
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-share:hover { background: rgba(124,58,237,0.12); border-color: rgba(124,58,237,0.4); color: var(--accent-light); }
+    .btn-share.copied { color: #34d399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+
+    /* Page heading */
+    .page-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .page-subheading {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+    const SHUTTER_B64 = /*__SHUTTER_B64__*/ || "";
+
+    const playShutter = () => {
+      try {
+        if (SHUTTER_B64 && SHUTTER_B64.length > 50) {
+          const a = new Audio("data:audio/wav;base64," + SHUTTER_B64);
+          a.play().catch(() => {});
+        }
+      } catch(e) {}
+    };
+
+    // ── CSS Icon Components ───────────────────────────────────────────────────
+    const IconHome = () => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    );
+    const IconGallery = () => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+        <circle cx="9" cy="9" r="2"/>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+      </svg>
+    );
+    const IconHeart = ({ filled }) => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    );
+    const IconSettings = () => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    );
+    const IconSearch = () => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    );
+    const IconUpload = () => (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 16 12 12 8 16"/>
+        <line x1="12" y1="12" x2="12" y2="21"/>
+        <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+      </svg>
+    );
+    const IconCamera = () => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+    );
+    const IconDownload = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+    );
+    const IconShield = () => (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    );
+    const IconX = () => (
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    );
+    const IconChevron = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    );
+    const IconZoom = () => (
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+      </svg>
+    );
+    const IconExternalLink = () => (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+    );
+    const IconFilter = () => (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+      </svg>
+    );
+    const IconCheck = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    );
+    const IconAlert = () => (
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    );
+
+    // ── Main App Component ────────────────────────────────────────────────────
+    function FindZoraApp() {
+      const [tab, setTab] = useState('home');
+      const [stats, setStats] = useState({ primary: 0, live: 0, total: 0, faces: 0 });
+      const [queries, setQueries] = useState([]);
+      const [selectedQuery, setSelectedQuery] = useState("arshad.jpg");
+      const [uploadedFile, setUploadedFile] = useState(null);
+      const [previewUrl, setPreviewUrl] = useState("/photos/arshad.jpg");
+      const [threshold, setThreshold] = useState(0.45);
+      const [savedThreshold, setSavedThreshold] = useState(0.45);
+      const [savedAutoSearch, setSavedAutoSearch] = useState(true);
+      const [savedSoundEnabled, setSavedSoundEnabled] = useState(true);
+      const [settingsFeedback, setSettingsFeedback] = useState("");
+      const [loading, setLoading] = useState(false);
+      const [results, setResults] = useState(null);
+      const [selectedPhoto, setSelectedPhoto] = useState(null);
+      const [favorites, setFavorites] = useState([]);
+      const [galleryPhotos, setGalleryPhotos] = useState([]);
+      const [galleryLoading, setGalleryLoading] = useState(false);
+      const [galleryPrivacyFilter, setGalleryPrivacyFilter] = useState('all');
+
+      // Settings toggles
+      const [autoSearch, setAutoSearch] = useState(true);
+      const [soundEnabled, setSoundEnabled] = useState(true);
+
+      // Camera modal
+      const [showCamera, setShowCamera] = useState(false);
+      const [isScanning, setIsScanning] = useState(false);
+      const videoRef = useRef(null);
+      const streamRef = useRef(null);
+
+      // Lightbox
+      const [lightboxSrc, setLightboxSrc] = useState(null);
+      const [zoom, setZoom] = useState(1.0);
+
+      useEffect(() => {
+        axios.get('/api/stats').then(r => setStats({
+          primary: r.data.primary_dataset_photos,
+          live:    r.data.live_indexed_photos,
+          total:   r.data.total_event_photos,
+          faces:   r.data.total_faces_cataloged,
+        })).catch(() => {});
+
+        axios.get('/api/queries').then(r => {
+          const list = r.data.queries || [];
+          setQueries(list);
+          if (list.includes("arshad.jpg")) {
+            runSearch({ queryFilename: "arshad.jpg", thresh: 0.45 });
+          }
+        }).catch(() => {});
+
+        try {
+          const saved = JSON.parse(localStorage.getItem('fz_favs') || '[]');
+          setFavorites(saved);
+          const th = parseFloat(localStorage.getItem('fz_threshold') || '0.45');
+          if (!isNaN(th)) {
+            setThreshold(th);
+            setSavedThreshold(th);
+          }
+          const sound = localStorage.getItem('fz_sound');
+          if (sound !== null) {
+            const sVal = sound === 'true';
+            setSoundEnabled(sVal);
+            setSavedSoundEnabled(sVal);
+          }
+          const autoS = localStorage.getItem('fz_autosearch');
+          if (autoS !== null) {
+            const aVal = autoS === 'true';
+            setAutoSearch(aVal);
+            setSavedAutoSearch(aVal);
+          }
+        } catch(e) {}
+      }, []);
+
+      const saveFav = (name) => {
+        setFavorites(prev => {
+          const updated = prev.includes(name) ? prev.filter(p => p !== name) : [...prev, name];
+          localStorage.setItem('fz_favs', JSON.stringify(updated));
+          return updated;
+        });
+      };
+
+      const handleThresholdChange = (val) => {
+        setThreshold(val);
+      };
+
+      const handleSoundToggle = () => {
+        setSoundEnabled(prev => !prev);
+      };
+
+      const handleAutoSearchToggle = () => {
+        setAutoSearch(prev => !prev);
+      };
+
+      const hasUnsavedSettings = (threshold !== savedThreshold) || 
+                                (autoSearch !== savedAutoSearch) || 
+                                (soundEnabled !== savedSoundEnabled);
+
+      const saveSettings = () => {
+        localStorage.setItem('fz_threshold', threshold);
+        localStorage.setItem('fz_autosearch', autoSearch);
+        localStorage.setItem('fz_sound', soundEnabled);
+        setSavedThreshold(threshold);
+        setSavedAutoSearch(autoSearch);
+        setSavedSoundEnabled(soundEnabled);
+        setSettingsFeedback("Saved! All changes active.");
+        setTimeout(() => setSettingsFeedback(""), 3500);
+      };
+
+      const resetSettings = () => {
+        setThreshold(savedThreshold);
+        setAutoSearch(savedAutoSearch);
+        setSoundEnabled(savedSoundEnabled);
+        setSettingsFeedback("Reverted unsaved modifications.");
+        setTimeout(() => setSettingsFeedback(""), 3500);
+      };
+
+      const loadGallery = () => {
+        setTab('gallery');
+        setGalleryLoading(true);
+        axios.get('/api/gallery?limit=120').then(r => {
+          setGalleryPhotos(r.data.photos || []);
+          setGalleryLoading(false);
+        }).catch(() => setGalleryLoading(false));
+      };
+
+      const openCamera = async () => {
+        setShowCamera(true);
+        setIsScanning(false);
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          streamRef.current = stream;
+          if (videoRef.current) videoRef.current.srcObject = stream;
+        } catch(e) {
+          alert("Camera access error: " + e.message);
+          setShowCamera(false);
+        }
+      };
+
+      const closeCamera = () => {
+        if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
+        setShowCamera(false);
+        setIsScanning(false);
+      };
+
+      const snapPhoto = () => {
+        setIsScanning(true);
+        setTimeout(() => {
+          const v = videoRef.current;
+          if (!v) return;
+          if (soundEnabled) playShutter();
+          const c = document.createElement('canvas');
+          c.width = v.videoWidth; c.height = v.videoHeight;
+          const ctx = c.getContext('2d');
+          ctx.translate(c.width, 0); ctx.scale(-1, 1);
+          ctx.drawImage(v, 0, 0, c.width, c.height);
+          c.toBlob(blob => {
+            const file = new File([blob], `selfie_${Date.now()}.jpg`, { type: 'image/jpeg' });
+            setUploadedFile(file);
+            setSelectedQuery("");
+            setPreviewUrl(URL.createObjectURL(blob));
+            closeCamera();
+            setTab('home');
+            if (autoSearch) runSearch({ file, thresh: threshold });
+          }, 'image/jpeg', 0.95);
+        }, 1200);
+      };
+
+      const runSearch = async ({ file = uploadedFile, queryFilename = selectedQuery, thresh = threshold } = {}) => {
+        if (!file && !queryFilename) { alert("Please select or upload a photo first."); return; }
+        setLoading(true);
+        const fd = new FormData();
+        fd.append('threshold', thresh);
+        fd.append('top_k', 60);
+        if (file) fd.append('file', file);
+        else if (queryFilename) fd.append('query_filename', queryFilename);
+        try {
+          const r = await axios.post('/api/search', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+          setResults(r.data);
+          if (r.data.results && r.data.results.length > 0) setSelectedPhoto(r.data.results[0]);
+        } catch(e) {
+          alert("Search error: " + (e.response?.data?.detail || e.message));
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const clearAll = () => {
+        setUploadedFile(null);
+        setSelectedQuery("");
+        setPreviewUrl(null);
+        setResults(null);
+        setSelectedPhoto(null);
+        const fp = document.getElementById('fi');
+        if (fp) fp.value = '';
+      };
+
+      const downloadZip = async (photos) => {
+        if (!photos || photos.length === 0) return;
+        const zip = new JSZip();
+        const folder = zip.folder("FindZora_Export");
+        await Promise.all(photos.map(async p => {
+          const name = typeof p === 'string' ? p : p.photo_name || p.name;
+          try {
+            const r = await fetch(`/photos/${name}`);
+            folder.file(name, await r.blob());
+          } catch(e) {}
+        }));
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `FindZora_${Date.now()}.zip`;
+        a.click();
+      };
+
+      const thresholdLabel = threshold <= 0.25
+        ? "Very Loose (0.20-0.25) — broad recall, crowds & side-profiles"
+        : threshold <= 0.35
+        ? "Balanced (0.30-0.35) — standard event discovery"
+        : threshold <= 0.50
+        ? "Recommended Precision (0.40-0.50) — verified attendees only (Default: 0.45)"
+        : "Ultra Strict (0.55+) — near-identical studio portraits only";
+
+      return (
+        <div className="app-shell">
+
+          {/* ═══ LEFT SIDEBAR ════════════════════════════════════════════ */}
+          <aside className="sidebar">
+            <div>
+              <div className="sidebar-logo-wrap">
+                <img src="/logo.png" alt="FindZora" />
+              </div>
+
+              <ul className="nav-list">
+                {[
+                  { id: 'home',      label: 'Home',      Icon: IconHome      },
+                  { id: 'gallery',   label: 'Gallery',   Icon: IconGallery   },
+                  { id: 'favorites', label: 'Favorites', Icon: null          },
+                  { id: 'settings',  label: 'Settings',  Icon: IconSettings  },
+                ].map(({ id, label, Icon }) => (
+                  <li key={id}>
+                    <button
+                      className={`nav-btn ${tab === id ? 'active' : ''}`}
+                      onClick={() => {
+                        if (id === 'gallery') loadGallery();
+                        else setTab(id);
+                      }}
+                    >
+                      <span className="nav-icon-wrap">
+                        {id === 'favorites'
+                          ? <IconHeart filled={tab === 'favorites'} />
+                          : Icon ? <Icon /> : null
+                        }
+                      </span>
+                      {label}
+                      {id === 'favorites' && favorites.length > 0 && (
+                        <span style={{
+                          marginLeft: 'auto',
+                          background: 'rgba(124,58,237,0.25)',
+                          color: '#a78bfa',
+                          fontSize: 10,
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: 100,
+                        }}>
+                          {favorites.length}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Privacy Badge */}
+            <div className="sidebar-privacy">
+              <div className="shield-wrap"><IconShield /></div>
+              <div className="sidebar-privacy-title">Your Photos Your Privacy</div>
+              <div className="sidebar-privacy-desc">We never store your data. All processing is done locally on-premise.</div>
+            </div>
+          </aside>
+
+          {/* ═══ MAIN VIEWPORT ═══════════════════════════════════════════ */}
+          <main className="main-viewport">
+
+            {/* HERO SECTION — with background image */}
+            <div className="hero-section">
+              <div className="hero-inner">
+                <div className="hero-text-col">
+                  <div className="hero-eyebrow">AI-Powered Biometric Discovery</div>
+                  <h1 className="hero-title">
+                    Find<span className="hero-title-purple">Zora</span>
+                  </h1>
+                  <div className="hero-subtitle">Search. Discover. Remember.</div>
+                  <div className="hero-desc">
+                    Find anyone in your photos with the power of deep face recognition AI.
+                    Sub-millisecond search across thousands of event photographs.
+                  </div>
+                  <div className="hero-stats-row">
+                    <div className="hero-stat">
+                      <div className="hero-stat-num">{stats.total}</div>
+                      <div className="hero-stat-label">Event Photos</div>
+                    </div>
+                    <div className="hero-stat">
+                      <div className="hero-stat-num">{stats.faces}</div>
+                      <div className="hero-stat-label">Cataloged Faces</div>
+                    </div>
+                    <div className="hero-stat">
+                      <div className="hero-stat-num">&lt;4ms</div>
+                      <div className="hero-stat-label">Search Speed</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Polaroid Fan */}
+                <div className="hero-polaroid-col">
+                  <div className="polaroid p1">
+                    <img src={previewUrl || "/photos/arshad.jpg"} alt="" />
+                  </div>
+                  <div className="polaroid p2">
+                    <img src={previewUrl || "/photos/arshad.jpg"} alt="" />
+                  </div>
+                  <div className="polaroid p3">
+                    <img src={previewUrl || "/photos/arshad.jpg"} alt="" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* CONTENT AREA BELOW HERO */}
+            <div className="content-area">
+
+              {/* Top Search Bar */}
+              <div className="topbar">
+                <div className="search-field-wrap">
+                  <span className="search-field-icon"><IconSearch /></span>
+                  <input
+                    type="text"
+                    className="search-field"
+                    placeholder="Search by face, name or keyword..."
+                    value={selectedQuery}
+                    onChange={e => setSelectedQuery(e.target.value)}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        const val = e.target.value.trim();
+                        if (val) runSearch({ queryFilename: val, thresh: threshold });
+                      }
+                    }}
+                  />
+                </div>
+                <div className="topbar-right">
+                  <div className="avatar-btn" title="Arshad — MCA Candidate">A</div>
+                </div>
+              </div>
+
+              {/* ═══ TAB: HOME ═══════════════════════════════════════════ */}
+              {tab === 'home' && (
+                <div>
+                  {/* Upload Zone */}
+                  <input
+                    type="file" id="fi" accept="image/*"
+                    style={{display:'none'}}
+                    onChange={e => {
+                      if (e.target.files && e.target.files[0]) {
+                        const f = e.target.files[0];
+                        setUploadedFile(f);
+                        setSelectedQuery("");
+                        setPreviewUrl(URL.createObjectURL(f));
+                      }
+                    }}
+                  />
+                  <div
+                    className={`upload-zone ${previewUrl ? 'has-file' : ''}`}
+                    onClick={() => document.getElementById('fi').click()}
+                    onDragOver={e => e.preventDefault()}
+                    onDrop={e => {
+                      e.preventDefault();
+                      const f = e.dataTransfer.files[0];
+                      if (f && f.type.startsWith('image/')) {
+                        setUploadedFile(f);
+                        setSelectedQuery("");
+                        setPreviewUrl(URL.createObjectURL(f));
+                      }
+                    }}
+                  >
+                    <div className="upload-zone-left">
+                      {previewUrl ? (
+                        <img
+                          src={previewUrl}
+                          style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }}
+                          alt="Selected"
+                        />
+                      ) : (
+                        <div className="upload-icon-box">
+                          <IconUpload />
+                        </div>
+                      )}
+                      <div>
+                        <div className="upload-label">
+                          {previewUrl
+                            ? (uploadedFile ? uploadedFile.name : selectedQuery)
+                            : "Drop an image here or click to upload"}
+                        </div>
+                        <div className="upload-sublabel">
+                          {previewUrl ? "Target ready for biometric search" : "JPG, PNG, WEBP supported"}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="upload-zone-right" onClick={e => e.stopPropagation()}>
+                      {previewUrl && (
+                        <button className="btn-selfie" onClick={clearAll}>
+                          <IconX />
+                          Clear
+                        </button>
+                      )}
+                      <button className="btn-selfie" onClick={openCamera}>
+                        <IconCamera />
+                        Take Selfie
+                      </button>
+                      <button
+                        className="btn-primary"
+                        onClick={() => runSearch()}
+                        disabled={loading}
+                      >
+                        <IconSearch />
+                        {loading ? "Scanning..." : "Search"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Results */}
+                  {results && (
+                    <div>
+                      <div className="results-topbar">
+                        <div>
+                          <div className="results-heading-group">
+                            <div className="results-accent-bar"></div>
+                            <div>
+                              <div className="results-heading">Search Results</div>
+                              <div className="results-subheading">
+                                Found <strong>{results.matches_count}</strong> matching photos in <strong>{results.faiss_search_time_ms} ms</strong>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="filter-row">
+                          <button className="filter-chip active">All ({results.matches_count})</button>
+                          <button className="filter-chip">Photos ({results.matches_count})</button>
+                          <button className="filter-chip">Videos (0)</button>
+                          <select className="sort-select">
+                            <option>Newest First</option>
+                            <option>Highest Match</option>
+                          </select>
+                          <button className="btn-clear" onClick={clearAll}>
+                            <IconX />
+                            Clear
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="split-layout">
+                        {/* Photo Grid */}
+                        <div className="photos-grid">
+                          {results.results.map((item, i) => {
+                            const isFav = favorites.includes(item.photo_name);
+                            const isSel = selectedPhoto && selectedPhoto.photo_name === item.photo_name;
+                            return (
+                              <div
+                                key={i}
+                                className={`photo-card ${isSel ? 'selected' : ''}`}
+                                onClick={() => setSelectedPhoto(item)}
+                              >
+                                <img src={`/photos/${item.photo_name}`} loading="lazy" alt={item.photo_name} />
+                                <div className="photo-score">
+                                  {(item.best_score * 100).toFixed(0)}%
+                                </div>
+                                <button
+                                  className={`photo-heart-btn ${isFav ? 'fav' : ''}`}
+                                  onClick={e => { e.stopPropagation(); saveFav(item.photo_name); }}
+                                >
+                                  <IconHeart filled={isFav} />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Detail Pane */}
+                        {selectedPhoto && (
+                          <div className="detail-pane">
+                            <div
+                              className="detail-img-frame"
+                              onClick={() => { setLightboxSrc(`/photos/${selectedPhoto.photo_name}`); setZoom(1.0); }}
+                            >
+                              <img src={`/photos/${selectedPhoto.photo_name}`} alt="" />
+                              <div className="detail-zoom-hint">
+                                <IconZoom /> Click to expand
+                              </div>
+                            </div>
+                            <div className="detail-filename">{selectedPhoto.photo_name}</div>
+                            <div className="detail-meta">
+                              {(selectedPhoto.best_score * 100).toFixed(1)}% Match &nbsp;•&nbsp; {selectedPhoto.faces.length} face{selectedPhoto.faces.length !== 1 ? 's' : ''} detected
+                            </div>
+                            <div className="detail-action-row">
+                              <button
+                                className={`btn-save-detail ${favorites.includes(selectedPhoto.photo_name) ? 'saved' : ''}`}
+                                onClick={() => saveFav(selectedPhoto.photo_name)}
+                              >
+                                <IconHeart filled={favorites.includes(selectedPhoto.photo_name)} />
+                                {favorites.includes(selectedPhoto.photo_name) ? 'Saved' : 'Save'}
+                              </button>
+                              <a
+                                href={`/photos/${selectedPhoto.photo_name}`}
+                                download
+                                className="btn-download-detail"
+                              >
+                                <IconDownload />
+                                Download
+                              </a>
+                            </div>
+                            <div className="quick-actions-title">Quick Actions</div>
+                            <div
+                              className="quick-action-row"
+                              onClick={() => { setLightboxSrc(`/photos/${selectedPhoto.photo_name}`); setZoom(1.0); }}
+                            >
+                              <span className="quick-action-left">
+                                <IconZoom /> View Full Size
+                              </span>
+                              <IconChevron />
+                            </div>
+                            <div
+                              className="quick-action-row"
+                              onClick={() => downloadZip(results.results)}
+                            >
+                              <span className="quick-action-left">
+                                <IconDownload /> Download All ({results.results.length})
+                              </span>
+                              <IconChevron />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Reference Query Selector */}
+                  {queries.length > 0 && (
+                    <div style={{ marginTop: 28 }}>
+                      <div className="results-heading-group" style={{ marginBottom: 12 }}>
+                        <div className="results-accent-bar"></div>
+                        <div className="results-heading" style={{ fontSize: 15 }}>Sample Reference Figures</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                        {queries.filter(q => !q.startsWith('temp_')).map(q => (
+                          <button
+                            key={q}
+                            className={`filter-chip ${selectedQuery === q ? 'active' : ''}`}
+                            onClick={() => {
+                              setSelectedQuery(q);
+                              setUploadedFile(null);
+                              setPreviewUrl(`/photos/${q}`);
+                            }}
+                          >
+                            {q}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ═══ TAB: GALLERY ════════════════════════════════════════ */}
+              {tab === 'gallery' && (
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14, marginBottom: 16 }}>
+                    <div>
+                      <div className="page-heading">Verified Event Gallery</div>
+                      <div className="page-subheading" style={{ marginBottom: 0 }}>
+                        {galleryPrivacyFilter === 'saved' 
+                          ? `Showing ${galleryPhotos.filter(p => favorites.includes(p.name)).length} saved/hearted photographs`
+                          : `Public photographs cataloged • Live attendee captures strictly hidden for privacy`}
+                      </div>
+                    </div>
+
+                    {/* Gallery Privacy & Saved Filter */}
+                    <div className="filter-row">
+                      <button 
+                        className={`filter-chip ${galleryPrivacyFilter === 'all' ? 'active' : ''}`}
+                        onClick={() => setGalleryPrivacyFilter('all')}
+                      >
+                        All Photos ({galleryPhotos.length})
+                      </button>
+                      <button 
+                        className={`filter-chip ${galleryPrivacyFilter === 'saved' ? 'active' : ''}`}
+                        onClick={() => setGalleryPrivacyFilter('saved')}
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                      >
+                        <IconHeart filled={galleryPrivacyFilter === 'saved'} />
+                        Saved / Hearted ({favorites.length})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Privacy Alert Banner */}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: '12px 18px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'rgba(16, 185, 129, 0.08)',
+                    border: '1px solid rgba(16, 185, 129, 0.25)',
+                    marginBottom: 20
+                  }}>
+                    <div style={{ color: '#10b981', display: 'flex', alignItems: 'center' }}>
+                      <IconShield />
+                    </div>
+                    <div style={{ fontSize: 12.5, color: '#e2e8f0', lineHeight: 1.4 }}>
+                      <strong style={{ color: '#34d399' }}>Biometric Data Privacy Active:</strong> Live-ingested attendee snapshots are isolated and never displayed publicly. Only official event photos or images you explicitly save with the heart button appear here.
+                    </div>
+                  </div>
+
+                  {galleryLoading ? (
+                    <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                      Loading gallery...
+                    </div>
+                  ) : (
+                    (() => {
+                      const displayed = galleryPrivacyFilter === 'saved'
+                        ? galleryPhotos.filter(p => favorites.includes(p.name))
+                        : galleryPhotos;
+                      
+                      if (displayed.length === 0) {
+                        return (
+                          <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                            <div style={{ fontSize: 36, marginBottom: 10 }}>
+                              <IconHeart filled={false} />
+                            </div>
+                            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>
+                              No saved photos to display
+                            </div>
+                            <div style={{ fontSize: 13 }}>
+                              Click the heart icon on any photo card to save it, or switch back to "All Photos".
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <div className="photos-grid">
+                          {displayed.map((p, i) => (
+                            <div
+                              key={i}
+                              className="photo-card"
+                              onClick={() => { setLightboxSrc(`/photos/${p.name}`); setZoom(1.0); }}
+                            >
+                              <img src={`/photos/${p.name}`} loading="lazy" alt={p.name} />
+                              <div className="photo-score" style={{ color: '#c4b5fd' }}>
+                                EVENT
+                              </div>
+                              <button
+                                className={`photo-heart-btn ${favorites.includes(p.name) ? 'fav' : ''}`}
+                                onClick={e => { e.stopPropagation(); saveFav(p.name); }}
+                              >
+                                <IconHeart filled={favorites.includes(p.name)} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()
+                  )}
+                </div>
+              )}
+
+              {/* ═══ TAB: FAVORITES ══════════════════════════════════════ */}
+              {tab === 'favorites' && (
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                    <div>
+                      <div className="page-heading">Saved Favorites</div>
+                      <div className="page-subheading">{favorites.length} photo{favorites.length !== 1 ? 's' : ''} bookmarked</div>
+                    </div>
+                    {favorites.length > 0 && (
+                      <button className="btn-primary" onClick={() => downloadZip(favorites)}>
+                        <IconDownload />
+                        Download All as ZIP
+                      </button>
+                    )}
+                  </div>
+                  {favorites.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-muted)' }}>
+                      <div style={{ fontSize: 40, marginBottom: 12 }}>
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ opacity: 0.3 }}>
+                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                      </div>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 6 }}>No saved favorites yet</div>
+                      <div style={{ fontSize: 13 }}>Click the heart icon on any photo card to save it here</div>
+                    </div>
+                  ) : (
+                    <div className="photos-grid">
+                      {favorites.map((name, i) => (
+                        <div
+                          key={i}
+                          className="photo-card"
+                          onClick={() => { setLightboxSrc(`/photos/${name}`); setZoom(1.0); }}
+                        >
+                          <img src={`/photos/${name}`} alt={name} />
+                          <button
+                            className="photo-heart-btn fav"
+                            onClick={e => { e.stopPropagation(); saveFav(name); }}
+                          >
+                            <IconHeart filled={true} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ═══ TAB: SETTINGS ═══════════════════════════════════════ */}
+              {tab === 'settings' && (
+                <div>
+                  <div className="page-heading">Settings</div>
+                  <div className="page-subheading">Adjust biometric engine parameters and application preferences</div>
+
+                  <div className="settings-grid">
+                    {/* System Telemetry */}
+                    <div className="settings-card">
+                      <div className="settings-card-title">System Status</div>
+                      <div className="settings-card-desc">Real-time telemetry from the FindZora biometric engine</div>
+                      <div className="info-badge">
+                        <div className="info-badge-dot"></div>
+                        Engine Online — Ready to Search
+                      </div>
+                      <div className="stat-metric-row">
+                        <div className="stat-metric-box">
+                          <div className="stat-metric-num">{stats.total}</div>
+                          <div className="stat-metric-label">Event Photos</div>
+                        </div>
+                        <div className="stat-metric-box">
+                          <div className="stat-metric-num">{stats.faces}</div>
+                          <div className="stat-metric-label">Indexed Faces</div>
+                        </div>
+                        <div className="stat-metric-box">
+                          <div className="stat-metric-num">{stats.live}</div>
+                          <div className="stat-metric-label">Live Captures</div>
+                        </div>
+                        <div className="stat-metric-box">
+                          <div className="stat-metric-num">{stats.primary}</div>
+                          <div className="stat-metric-label">Primary Dataset</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Search Sensitivity */}
+                    <div className="settings-card">
+                      <div className="settings-card-title">Search Sensitivity</div>
+                      <div className="settings-card-desc">Adjust how closely faces must match to appear in results (Default: 0.45)</div>
+                      <div className="settings-row">
+                        <span className="settings-row-label">Threshold (Working)</span>
+                        <span className="settings-row-value">{threshold.toFixed(2)}</span>
+                      </div>
+                      <div className="settings-row">
+                        <span className="settings-row-label">Saved in Engine</span>
+                        <span className="settings-row-value" style={{ color: 'var(--text-secondary)' }}>{savedThreshold.toFixed(2)}</span>
+                      </div>
+                      <input
+                        type="range"
+                        className="range-input"
+                        min="0.20" max="0.65" step="0.05"
+                        value={threshold}
+                        onChange={e => handleThresholdChange(parseFloat(e.target.value))}
+                      />
+                      <div className="range-hint" style={{ marginTop: 8 }}>
+                        <strong style={{ color: 'var(--accent-light)' }}>{thresholdLabel}</strong>
+                      </div>
+
+                      {/* Transparency Save / Unsaved Bar */}
+                      <div className={`settings-save-bar ${hasUnsavedSettings ? 'unsaved' : 'saved'}`}>
+                        <div className={`save-status-text ${hasUnsavedSettings ? 'unsaved' : 'saved'}`}>
+                          {hasUnsavedSettings ? <IconAlert /> : <IconCheck />}
+                          {hasUnsavedSettings ? "Unsaved changes detected" : "All settings saved & synchronized"}
+                        </div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          {hasUnsavedSettings && (
+                            <button className="btn-settings-reset" onClick={resetSettings}>
+                              Undo
+                            </button>
+                          )}
+                          <button
+                            className="btn-settings-save"
+                            onClick={saveSettings}
+                            disabled={!hasUnsavedSettings}
+                            style={{ opacity: hasUnsavedSettings ? 1 : 0.6 }}
+                          >
+                            <IconCheck />
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                      {settingsFeedback && (
+                        <div style={{ marginTop: 8, fontSize: 11.5, color: '#34d399', fontWeight: 600 }}>
+                          ✓ {settingsFeedback}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* AI Engine Info */}
+                    <div className="settings-card">
+                      <div className="settings-card-title">AI Engine Configuration</div>
+                      <div className="settings-card-desc">Deep learning models powering the biometric pipeline</div>
+                      {[
+                        ['Detection Model', 'RetinaFace (FPN)'],
+                        ['Recognition Model', 'ArcFace 512-D'],
+                        ['Vector Index', 'FAISS IndexFlatIP'],
+                        ['Similarity', 'Cosine (L2 Normalized)'],
+                        ['Model Accuracy', '99.38% LFW Benchmark'],
+                      ].map(([label, val]) => (
+                        <div className="settings-row" key={label}>
+                          <span className="settings-row-label">{label}</span>
+                          <span className="settings-row-value" style={{ fontSize: 11.5, fontFamily: 'monospace' }}>{val}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* App Preferences */}
+                    <div className="settings-card">
+                      <div className="settings-card-title">App Preferences</div>
+                      <div className="settings-card-desc">Customize the FindZora experience</div>
+
+                      <div className="toggle-row">
+                        <span className="toggle-label">Auto-search after selfie capture</span>
+                        <button
+                          className={`toggle-switch ${autoSearch ? 'on' : ''}`}
+                          onClick={handleAutoSearchToggle}
+                          title={autoSearch ? 'On' : 'Off'}
+                        ></button>
+                      </div>
+                      <div className="toggle-row">
+                        <span className="toggle-label">DSLR shutter sound on capture</span>
+                        <button
+                          className={`toggle-switch ${soundEnabled ? 'on' : ''}`}
+                          onClick={handleSoundToggle}
+                        ></button>
+                      </div>
+                      <div className="toggle-row">
+                        <span className="toggle-label">Favorites count in navigation</span>
+                        <button
+                          className="toggle-switch on"
+                          style={{ cursor: 'default' }}
+                        ></button>
+                      </div>
+
+                      <div style={{ marginTop: 16 }}>
+                        <a href="/docs" className="link-btn">
+                          <IconExternalLink />
+                          View Documentation
+                        </a>
+                        <a href="/api-testing" className="link-btn">
+                          <IconExternalLink />
+                          Swagger API Testing
+                        </a>
+                        <a href="/cameraman" className="link-btn">
+                          <IconCamera />
+                          Open Cameraman Portal
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            </div>
+          </main>
+
+          {/* ═══ MOBILE BOTTOM NAV ═══════════════════════════════════════ */}
+          <nav className="mobile-nav">
+            {[
+              { id: 'home',      label: 'Home',      Icon: IconHome      },
+              { id: 'gallery',   label: 'Gallery',   Icon: IconGallery   },
+              { id: 'favorites', label: 'Favorites', Icon: null          },
+              { id: 'settings',  label: 'Settings',  Icon: IconSettings  },
+            ].map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                className={`mobile-nav-item ${tab === id ? 'active' : ''}`}
+                onClick={() => id === 'gallery' ? loadGallery() : setTab(id)}
+              >
+                <span className="mobile-nav-icon-wrap">
+                  {id === 'favorites'
+                    ? <IconHeart filled={tab === 'favorites'} />
+                    : Icon ? <Icon /> : null
+                  }
+                </span>
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          {/* ═══ CAMERA MODAL ════════════════════════════════════════════ */}
+          {showCamera && (
+            <div className="modal-overlay">
+              <div style={{ textAlign: 'center', width: '100%', maxWidth: 440 }}>
+                <div className="camera-box">
+                  <div className="camera-video-wrap">
+                    <video ref={videoRef} autoPlay playsInline muted></video>
+                    <div className="face-oval"></div>
+                    <div className="face-corners">
+                      <div className="face-corner-extra" style={{ position: 'absolute', inset: 0 }}></div>
+                    </div>
+                    <div className="laser-scan"></div>
+                    <div className="camera-hud">ALIGN FACE WITH OVAL</div>
+                  </div>
+                  <div className="camera-controls">
+                    <button className="snap-btn" onClick={snapPhoto}>
+                      <div className="snap-btn-inner"></div>
+                    </button>
+                    <button className="camera-cancel-btn" onClick={closeCamera}>Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ═══ LIGHTBOX ZOOM MODAL ════════════════════════════════════ */}
+          {lightboxSrc && (
+            <div className="modal-overlay" onClick={() => setLightboxSrc(null)}>
+              <div className="lightbox-toolbar" onClick={e => e.stopPropagation()}>
+                <button className="lightbox-btn" onClick={() => setZoom(z => Math.min(z + 0.3, 3.0))}>
+                  Zoom In (+)
+                </button>
+                <button className="lightbox-btn" onClick={() => setZoom(z => Math.max(z - 0.3, 0.6))}>
+                  Zoom Out (−)
+                </button>
+                <button className="lightbox-btn" onClick={() => setZoom(1.0)}>Reset</button>
+                <button className="lightbox-btn close" onClick={() => setLightboxSrc(null)}>Close</button>
+              </div>
+              <img
+                src={lightboxSrc}
+                alt="Zoomed view"
+                className="lightbox-img"
+                style={{ transform: `scale(${zoom})` }}
+                onClick={e => e.stopPropagation()}
+              />
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<FindZoraApp />);
+  </script>
+</body>
+</html>

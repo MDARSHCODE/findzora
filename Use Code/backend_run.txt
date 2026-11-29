@@ -1,0 +1,2 @@
+cd D:\findzora
+python src\main.py --query "dataset\query\image.png" --gallery "dataset\gallery" --threshold 0.40
