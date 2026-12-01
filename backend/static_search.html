@@ -2180,16 +2180,55 @@
         setShowCamera(true);
         setIsScanning(false);
         setCamZoom(1.0);
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(t => t.stop());
+          streamRef.current = null;
+        }
+        const acquireStream = async () => {
+          const attempts = [
+            { video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+            { video: true, audio: false }
+          ];
+          let lastErr = null;
+          for (const constraints of attempts) {
+            try {
+              return await navigator.mediaDevices.getUserMedia(constraints);
+            } catch (err) {
+              lastErr = err;
+            }
+          }
+          // Fallback: enumerate all video devices and try each (skips busy virtual/IR cameras)
+          if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cams = devices.filter(d => d.kind === 'videoinput');
+            // Try non-virtual / non-IR cameras first
+            cams.sort((a, b) => {
+              const aSkip = /virtual|obs|ir camera|hello/i.test(a.label || '') ? 1 : 0;
+              const bSkip = /virtual|obs|ir camera|hello/i.test(b.label || '') ? 1 : 0;
+              return aSkip - bSkip;
+            });
+            for (const cam of cams) {
+              try {
+                return await navigator.mediaDevices.getUserMedia({
+                  video: { deviceId: { exact: cam.deviceId } },
+                  audio: false
+                });
+              } catch (err) {
+                lastErr = err;
+              }
+            }
+          }
+          throw lastErr || new Error("No available camera device found");
+        };
         try {
-          if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
+          const stream = await acquireStream();
           streamRef.current = stream;
           if (videoRef.current) videoRef.current.srcObject = stream;
         } catch(e) {
-          alert("Camera access error: " + e.message);
+          alert(
+            "Camera access error: " + e.message +
+            "\n\nTip: Check Windows Settings -> Privacy & security -> Camera (allow desktop/browser apps), check any physical camera shutter/Fn key, or restart your browser if a background tab is holding the webcam."
+          );
           setShowCamera(false);
         }
       };

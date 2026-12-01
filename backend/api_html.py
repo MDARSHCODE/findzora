@@ -647,12 +647,46 @@ def get_viewfinder_html(shutter_b64: str, flip_b64: str, local_ip: str = "127.0.
     }}
 
     async function startStreamForFacing(facing) {{
-      if (stream) stream.getTracks().forEach(t => t.stop());
-      const constraints = {{
-        video: {{ facingMode: facing, width: {{ ideal: 1920 }}, height: {{ ideal: 1080 }} }},
-        audio: false
-      }};
-      stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (stream) {{
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }}
+      const attempts = [
+        {{ video: {{ facingMode: facing, width: {{ ideal: 1920 }}, height: {{ ideal: 1080 }} }}, audio: false }},
+        {{ video: true, audio: false }}
+      ];
+      let acquired = null;
+      let lastErr = null;
+      for (const constraints of attempts) {{
+        try {{
+          acquired = await navigator.mediaDevices.getUserMedia(constraints);
+          break;
+        }} catch (err) {{
+          lastErr = err;
+        }}
+      }}
+      if (!acquired && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {{
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cams = devices.filter(d => d.kind === 'videoinput');
+        cams.sort((a, b) => {{
+          const aSkip = /virtual|obs|ir camera|hello/i.test(a.label || '') ? 1 : 0;
+          const bSkip = /virtual|obs|ir camera|hello/i.test(b.label || '') ? 1 : 0;
+          return aSkip - bSkip;
+        }});
+        for (const cam of cams) {{
+          try {{
+            acquired = await navigator.mediaDevices.getUserMedia({{
+              video: {{ deviceId: {{ exact: cam.deviceId }} }},
+              audio: false
+            }});
+            break;
+          }} catch (err) {{
+            lastErr = err;
+          }}
+        }}
+      }}
+      if (!acquired) throw lastErr || new Error("No available camera device found");
+      stream = acquired;
       video.srcObject = stream;
       if (facing === "user") {{
         video.classList.add("selfie-mode");
