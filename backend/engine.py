@@ -16,7 +16,9 @@ import os
 import sys
 import time
 import json
+import shutil
 import logging
+import threading
 from pathlib import Path
 from datetime import datetime
 
@@ -32,6 +34,7 @@ logging.getLogger("deepface").setLevel(logging.ERROR)
 
 from backend.config import (
     PRIMARY_DATASET_DIR,
+    LIVE_INCOMING_DIR,
     LIVE_INDEXED_DIR,
     INDEX_DIR,
     EMBEDDINGS_FILE,
@@ -76,6 +79,7 @@ class FaceIndexEngine:
             "faces": [],
         }
         self.faiss_index = None
+        self._lock = threading.Lock()
         self.load_index()
 
     def load_index(self):
@@ -164,38 +168,78 @@ class FaceIndexEngine:
             return
 
         for photo in tqdm(pending, desc="Indexing Photos"):
-            faces = self.extract_faces_from_image(photo)
-            for idx_in_photo, f in enumerate(faces):
-                emb = np.array(f["embedding"], dtype=np.float32)
-                self.embeddings.append(emb)
-
-                area = f.get("facial_area", {})
-                bbox = {
-                    "x": int(area.get("x", 0)),
-                    "y": int(area.get("y", 0)),
-                    "w": int(area.get("w", 0)),
-                    "h": int(area.get("h", 0)),
-                }
-                landmarks = {
-                    "left_eye": _to_point(area.get("left_eye")),
-                    "right_eye": _to_point(area.get("right_eye")),
-                    "nose": _to_point(area.get("nose")),
-                    "mouth_left": _to_point(area.get("mouth_left")),
-                    "mouth_right": _to_point(area.get("mouth_right")),
-                }
-                self.metadata["faces"].append({
-                    "face_index": len(self.embeddings) - 1,
-                    "photo_name": photo.name,
-                    "photo_path": str(photo.resolve()),
-                    "face_id_in_photo": idx_in_photo,
-                    "confidence": float(f.get("face_confidence", 1.0)),
-                    "bounding_box": bbox,
-                    "landmarks": landmarks,
-                })
+            self._append_photo_faces(photo)
 
         self.metadata["total_photos"] = len(photos)
         self.save_index()
         print(f"\n[✓] Indexing complete! Total cataloged faces: {len(self.embeddings)}")
+
+    def _append_photo_faces(self, photo: Path) -> int:
+        """Extract faces from a single photo and append embeddings + metadata."""
+        faces = self.extract_faces_from_image(photo)
+        added = 0
+        for idx_in_photo, f in enumerate(faces):
+            emb = np.array(f["embedding"], dtype=np.float32)
+            self.embeddings.append(emb)
+
+            area = f.get("facial_area", {})
+            bbox = {
+                "x": int(area.get("x", 0)),
+                "y": int(area.get("y", 0)),
+                "w": int(area.get("w", 0)),
+                "h": int(area.get("h", 0)),
+            }
+            landmarks = {
+                "left_eye": _to_point(area.get("left_eye")),
+                "right_eye": _to_point(area.get("right_eye")),
+                "nose": _to_point(area.get("nose")),
+                "mouth_left": _to_point(area.get("mouth_left")),
+                "mouth_right": _to_point(area.get("mouth_right")),
+            }
+            self.metadata["faces"].append({
+                "face_index": len(self.embeddings) - 1,
+                "photo_name": photo.name,
+                "photo_path": str(photo.resolve()),
+                "face_id_in_photo": idx_in_photo,
+                "confidence": float(f.get("face_confidence", 1.0)),
+                "bounding_box": bbox,
+                "landmarks": landmarks,
+            })
+            added += 1
+        return added
+
+    def process_incoming_photos(self) -> int:
+        """Move queued incoming live photos to indexed/ and index faces into FAISS."""
+        if not LIVE_INCOMING_DIR.exists():
+            return 0
+        incoming = sorted([
+            p for p in LIVE_INCOMING_DIR.iterdir()
+            if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
+        ])
+        if not incoming:
+            return 0
+
+        LIVE_INDEXED_DIR.mkdir(parents=True, exist_ok=True)
+        processed_count = 0
+        with self._lock:
+            for src in incoming:
+                dest = LIVE_INDEXED_DIR / src.name
+                counter = 1
+                while dest.exists():
+                    dest = LIVE_INDEXED_DIR / f"{src.stem}_{counter}{src.suffix}"
+                    counter += 1
+                try:
+                    shutil.move(str(src), str(dest))
+                    self._append_photo_faces(dest)
+                    processed_count += 1
+                except Exception as e:
+                    print(f"[!] Failed indexing live snap {src.name}: {e}")
+
+            if processed_count > 0:
+                self.metadata["total_photos"] = int(self.metadata.get("total_photos", 0)) + processed_count
+                self.save_index()
+                print(f"[✓] Live-indexed {processed_count} snap(s) | Total faces: {len(self.embeddings)}")
+        return processed_count
 
     def search_person(self, query_img_path: Path, threshold: float = 0.40, top_k: int = 50):
         if not query_img_path.exists():

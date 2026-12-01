@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import List, Optional
 
 import uvicorn
-from fastapi import FastAPI, UploadFile, File, Form, Query, HTTPException
+from fastapi import FastAPI, UploadFile, File, Form, Query, HTTPException, BackgroundTasks
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -247,7 +247,7 @@ def get_database_structure(pin: str = Query(...), folder: str = Query("all")):
 
 # ── 3. Cameraman Upload Ingestion ───────────────────────────────────────────
 @app.post("/api/upload")
-async def upload_photos(files: List[UploadFile] = File(...)):
+async def upload_photos(background_tasks: BackgroundTasks, files: List[UploadFile] = File(...)):
     LIVE_INCOMING_DIR.mkdir(parents=True, exist_ok=True)
     uploaded_names = []
 
@@ -269,6 +269,9 @@ async def upload_photos(files: List[UploadFile] = File(...)):
             f.write(contents)
 
         uploaded_names.append(dest.name)
+
+    if uploaded_names:
+        background_tasks.add_task(engine.process_incoming_photos)
 
     return JSONResponse(content={"status": "success", "uploaded": uploaded_names})
 
@@ -438,6 +441,9 @@ def main():
     if args.sync_index:
         print("[*] Synchronizing face index across Primary_Dataset and Primary_Dataset_Live...")
         engine.sync_all_photos(force=False)
+
+    # Always process any queued snaps in Primary_Dataset_Live/incoming on startup
+    engine.process_incoming_photos()
 
     local_ip = get_local_ip()
     search_url = f"https://{local_ip}:{args.port}/search"
