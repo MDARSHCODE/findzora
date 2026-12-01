@@ -64,6 +64,34 @@ def get_viewfinder_html(shutter_b64: str, flip_b64: str, local_ip: str = "127.0.
     }}
     .nav-right-link:hover {{ background: rgba(124, 58, 237, 0.25); }}
 
+    @media (max-width: 640px) {{
+      .cameraman-navbar {{
+        padding: 0 8px;
+        gap: 6px;
+      }}
+      .nav-brand span {{
+        display: none;
+      }}
+      .nav-brand {{
+        gap: 0;
+      }}
+      .nav-tab-btn {{
+        padding: 5px 8px;
+        font-size: 11px;
+        gap: 4px;
+      }}
+      .nav-right-link {{
+        padding: 5px 8px;
+        font-size: 11px;
+      }}
+      .nav-right-link span {{
+        display: none;
+      }}
+      .nav-right-link::after {{
+        content: "Search ↗";
+      }}
+    }}
+
     /* ── TAB PANES ────────────────────────────────────────── */
     .tab-pane {{
       position: absolute; top: 56px; left: 0; right: 0; bottom: 0;
