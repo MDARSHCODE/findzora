@@ -6,8 +6,11 @@ MCA Project – AI-Powered Event Photo Discovery
 Version 6.0 Core
 """
 
+from urllib.parse import quote
+
 def get_viewfinder_html(shutter_b64: str, flip_b64: str, local_ip: str = "127.0.0.1", port: int = 8000) -> str:
     search_url = f"https://{local_ip}:{port}/search"
+    search_url_encoded = quote(search_url, safe="")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -501,7 +504,7 @@ def get_viewfinder_html(shutter_b64: str, flip_b64: str, local_ip: str = "127.0.
       </p>
 
       <div class="qr-image-wrap">
-        <img id="qrCodeImg" src="/api/qr?data={search_url}" alt="Attendee Search QR Code">
+        <img id="qrCodeImg" src="/api/qr?data={search_url_encoded}" alt="Attendee Search QR Code">
       </div>
 
       <div class="qr-url-pill" id="qrUrlDisplay">

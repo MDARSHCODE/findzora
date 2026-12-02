@@ -57,6 +57,7 @@ app.add_middleware(
 # Initialize Storage & Engine
 init_all_directories()
 engine = FaceIndexEngine()
+SERVER_PORT = 8000
 
 # Read audio files for DSLR Viewfinder
 _SHUTTER_AUDIO_FILE = _PROJECT_ROOT / "src" / "shutter_b64.txt"
@@ -91,18 +92,24 @@ def get_hero_bg():
     raise HTTPException(status_code=404, detail="Hero background not found")
 
 
+def generate_qr_image(url: str, scale: int = 6):
+    """Generate a high-contrast QR PIL image with a crisp white quiet zone."""
+    import cv2
+    from PIL import Image
+    encoder = cv2.QRCodeEncoder.create()
+    mat = encoder.encode(url)
+    h, w = mat.shape
+    arr = cv2.resize(mat, (w * scale, h * scale), interpolation=cv2.INTER_NEAREST)
+    bordered = cv2.copyMakeBorder(arr, 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=255)
+    return Image.fromarray(bordered).convert("RGB")
+
+
 @app.get("/api/qr", include_in_schema=False)
 def get_qr_png(data: Optional[str] = None):
     """Generates an instant high-resolution QR code PNG for the Attendee Search portal."""
-    import cv2
-    from PIL import Image
     import io
-    target_url = data or f"https://{get_local_ip()}:8000/search"
-    encoder = cv2.QRCodeEncoder.create()
-    mat = encoder.encode(target_url)
-    scale = 10
-    h, w = mat.shape
-    img = Image.fromarray(mat).resize((w * scale, h * scale), Image.NEAREST)
+    target_url = data or f"https://{get_local_ip()}:{SERVER_PORT}/search"
+    img = generate_qr_image(target_url, scale=6)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
@@ -333,7 +340,7 @@ def root():
 def get_cameraman_portal():
     from backend.api_html import get_viewfinder_html
     local_ip = get_local_ip()
-    return get_viewfinder_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64, local_ip=local_ip, port=8000)
+    return get_viewfinder_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64, local_ip=local_ip, port=SERVER_PORT)
 
 
 # ── 6. Interactive Attendee Discovery Portal (React + Axios) ────────────────
@@ -380,12 +387,8 @@ def launch_qr_popup(search_url: str):
             except Exception:
                 pass
 
-            # Generate QR Matrix with OpenCV
-            encoder = cv2.QRCodeEncoder.create()
-            mat = encoder.encode(search_url)
-            scale = 8
-            h, w = mat.shape
-            qr_img = Image.fromarray(mat).resize((w * scale, h * scale), Image.NEAREST)
+            # Generate QR Image with crisp white quiet zone
+            qr_img = generate_qr_image(search_url, scale=6)
             photo = ImageTk.PhotoImage(qr_img)
 
             # Title
@@ -443,6 +446,9 @@ def main():
     parser.add_argument("--sync-index", action="store_true", help="Index all photos from Primary_Dataset and Live")
     parser.add_argument("--no-qr-popup", action="store_true", help="Disable GUI QR popup")
     args = parser.parse_args()
+
+    global SERVER_PORT
+    SERVER_PORT = args.port
 
     init_all_directories()
 
