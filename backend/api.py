@@ -308,10 +308,18 @@ async def search_faces(
         raise HTTPException(status_code=400, detail="Provide an image file or query_filename")
 
     try:
+        # Flush any just-snapped cameraman photos in incoming/ before searching
+        engine.process_incoming_photos()
         results = engine.search_person(target_path, threshold=thresh_val, top_k=top_k_val)
         return JSONResponse(content=results)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if file and file.filename and target_path.exists():
+            try:
+                target_path.unlink()
+            except Exception:
+                pass
 
 
 # ── 5. Cameraman DSLR Viewfinder UI ─────────────────────────────────────────
@@ -444,6 +452,10 @@ def main():
 
     # Always process any queued snaps in Primary_Dataset_Live/incoming on startup
     engine.process_incoming_photos()
+
+    # Pre-warm RetinaFace + ArcFace in background for instant first snap/search
+    import threading
+    threading.Thread(target=engine.warmup, daemon=True).start()
 
     local_ip = get_local_ip()
     search_url = f"https://{local_ip}:{args.port}/search"

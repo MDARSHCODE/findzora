@@ -2320,6 +2320,8 @@
       const runSearch = async ({ file = uploadedFile, queryFilename = selectedQuery, thresh = threshold } = {}) => {
         if (!file && !queryFilename) { alert("Please select or upload a photo first."); return; }
         setLoading(true);
+        setResults(null);
+        setSelectedPhoto(null);
         const fd = new FormData();
         fd.append('threshold', thresh);
         fd.append('top_k', 60);
@@ -2327,9 +2329,20 @@
         else if (queryFilename) fd.append('query_filename', queryFilename);
         try {
           const r = await axios.post('/api/search', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
-          setResults(r.data);
-          if (r.data.results && r.data.results.length > 0) setSelectedPhoto(r.data.results[0]);
+          const data = r.data || {};
+          const safeResults = Array.isArray(data.results) ? data.results : [];
+          const normalized = {
+            ...data,
+            matches_count: safeResults.length,
+            faiss_search_time_ms: data.faiss_search_time_ms ?? 0,
+            results: safeResults
+          };
+          setResults(normalized);
+          if (safeResults.length > 0) setSelectedPhoto(safeResults[0]);
+          else setSelectedPhoto(null);
         } catch(e) {
+          setResults(null);
+          setSelectedPhoto(null);
           alert("Search error: " + (e.response?.data?.detail || e.message));
         } finally {
           setLoading(false);
@@ -2672,6 +2685,28 @@
                         </div>
                       </div>
 
+                      {results.matches_count === 0 ? (
+                        <div style={{
+                          textAlign: 'center',
+                          padding: '42px 20px',
+                          background: 'rgba(15, 23, 42, 0.55)',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          borderRadius: '16px',
+                          marginTop: '12px'
+                        }}>
+                          <div style={{ fontSize: 15, fontWeight: 700, color: '#f8fafc', marginBottom: 6 }}>
+                            {results.no_face ? "No Recognizable Face Detected (null)" : "No Matching Photos Found (null)"}
+                          </div>
+                          <div style={{ fontSize: 13, color: '#94a3b8', maxWidth: 420, margin: '0 auto 16px' }}>
+                            {results.no_face
+                              ? "No clear human face was found in this image. Please upload or capture a clear front-facing photo."
+                              : "There is no matching image for this person in the indexed event dataset at the current similarity threshold."}
+                          </div>
+                          <button className="btn-clear" onClick={clearAll} style={{ margin: '0 auto' }}>
+                            <IconX /> Clear Search
+                          </button>
+                        </div>
+                      ) : (
                       <div className="split-layout">
                         {/* Photo Grid */}
                         <div className="photos-grid">
@@ -2754,6 +2789,7 @@
                           </div>
                         )}
                       </div>
+                      )}
                     </div>
                   )}
 

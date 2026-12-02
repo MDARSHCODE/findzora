@@ -121,15 +121,31 @@ class FaceIndexEngine:
 
     def extract_faces_from_image(self, img_path: Path):
         try:
-            return DeepFace.represent(
+            faces = DeepFace.represent(
                 img_path=str(img_path),
                 model_name=RECOGNITION_MODEL,
                 detector_backend=DETECTOR_BACKEND,
-                enforce_detection=False,
+                enforce_detection=True,
                 align=True,
             )
+            return [f for f in faces if float(f.get("face_confidence", 0.0)) >= 0.70]
         except Exception:
             return []
+
+    def warmup(self):
+        """Pre-load RetinaFace + ArcFace models into memory for instant snap & search."""
+        try:
+            dummy = np.zeros((160, 160, 3), dtype=np.uint8)
+            DeepFace.represent(
+                img_path=dummy,
+                model_name=RECOGNITION_MODEL,
+                detector_backend=DETECTOR_BACKEND,
+                enforce_detection=False,
+                align=False,
+            )
+            print("[✓] AI Models warmed up (RetinaFace + ArcFace ready in RAM)")
+        except Exception as e:
+            print(f"[!] Model warmup note: {e}")
 
     def locate_photo_file(self, photo_name: str) -> Path:
         """Find photograph in Primary_Dataset or Primary_Dataset_Live/indexed."""
@@ -209,19 +225,21 @@ class FaceIndexEngine:
         return added
 
     def process_incoming_photos(self) -> int:
-        """Move queued incoming live photos to indexed/ and index faces into FAISS."""
+        """Move queued incoming live photos to indexed/ and incrementally update FAISS."""
         if not LIVE_INCOMING_DIR.exists():
-            return 0
-        incoming = sorted([
-            p for p in LIVE_INCOMING_DIR.iterdir()
-            if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
-        ])
-        if not incoming:
             return 0
 
         LIVE_INDEXED_DIR.mkdir(parents=True, exist_ok=True)
         processed_count = 0
+        new_embs = []
         with self._lock:
+            incoming = sorted([
+                p for p in LIVE_INCOMING_DIR.iterdir()
+                if p.is_file() and p.suffix.lower() in SUPPORTED_EXTENSIONS
+            ])
+            if not incoming:
+                return 0
+
             for src in incoming:
                 dest = LIVE_INDEXED_DIR / src.name
                 counter = 1
@@ -230,18 +248,32 @@ class FaceIndexEngine:
                     counter += 1
                 try:
                     shutil.move(str(src), str(dest))
+                    before_len = len(self.embeddings)
                     self._append_photo_faces(dest)
+                    if len(self.embeddings) > before_len:
+                        new_embs.extend(self.embeddings[before_len:])
                     processed_count += 1
                 except Exception as e:
                     print(f"[!] Failed indexing live snap {src.name}: {e}")
 
             if processed_count > 0:
                 self.metadata["total_photos"] = int(self.metadata.get("total_photos", 0)) + processed_count
-                self.save_index()
+                if new_embs:
+                    if self.faiss_index is None:
+                        self.rebuild_faiss()
+                    else:
+                        norm_new = l2_normalize(np.array(new_embs, dtype=np.float32))
+                        self.faiss_index.add(norm_new)
+                        faiss.write_index(self.faiss_index, str(FAISS_INDEX_FILE))
+                    np.save(EMBEDDINGS_FILE, np.array(self.embeddings, dtype=np.float32))
+                self.metadata["total_faces"] = len(self.embeddings)
+                self.metadata["updated_at"] = datetime.now().isoformat()
+                with open(METADATA_FILE, "w", encoding="utf-8") as f:
+                    json.dump(self.metadata, f)
                 print(f"[✓] Live-indexed {processed_count} snap(s) | Total faces: {len(self.embeddings)}")
         return processed_count
 
-    def search_person(self, query_img_path: Path, threshold: float = 0.40, top_k: int = 50):
+    def search_person(self, query_img_path: Path, threshold: float = 0.45, top_k: int = 50):
         if not query_img_path.exists():
             raise FileNotFoundError(f"Query image missing: {query_img_path}")
 
@@ -251,7 +283,17 @@ class FaceIndexEngine:
         t0 = time.perf_counter()
         q_faces = self.extract_faces_from_image(query_img_path)
         if not q_faces:
-            return {"error": "No face found in query photograph"}
+            return {
+                "query_image": str(query_img_path.name),
+                "threshold": float(threshold),
+                "total_faces_indexed": int(self.faiss_index.ntotal),
+                "matches_count": 0,
+                "query_extract_time_s": float(round(time.perf_counter() - t0, 3)),
+                "faiss_search_time_ms": 0.0,
+                "no_face": True,
+                "message": "No recognizable face found in query photograph.",
+                "results": [],
+            }
 
         if len(q_faces) > 1:
             q_faces = sorted(q_faces, key=lambda x: x.get("face_confidence", 0), reverse=True)
@@ -271,6 +313,8 @@ class FaceIndexEngine:
             if idx == -1 or score < threshold:
                 continue
             face_info = faces_meta[idx]
+            if float(face_info.get("confidence", 1.0)) < 0.70:
+                continue
             p_name = face_info["photo_name"]
 
             # Locate actual file on disk; skip if file was deleted
