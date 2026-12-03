@@ -2013,8 +2013,8 @@
       const [dbData, setDbData] = useState(null);
       const [activeDbFolder, setActiveDbFolder] = useState("primary_dataset");
       const [dbLoading, setDbLoading] = useState(false);
-      const [threshold, setThreshold] = useState(0.45);
-      const [savedThreshold, setSavedThreshold] = useState(0.45);
+      const [threshold, setThreshold] = useState(0.50);
+      const [savedThreshold, setSavedThreshold] = useState(0.50);
       const [savedAutoSearch, setSavedAutoSearch] = useState(true);
       const [savedSoundEnabled, setSavedSoundEnabled] = useState(true);
       const [settingsFeedback, setSettingsFeedback] = useState("");
@@ -2059,7 +2059,7 @@
         try {
           const saved = JSON.parse(localStorage.getItem('fz_favs') || '[]');
           setFavorites(saved);
-          const th = parseFloat(localStorage.getItem('fz_threshold') || '0.45');
+          const th = parseFloat(localStorage.getItem('fz_threshold') || '0.50');
           if (!isNaN(th)) {
             setThreshold(th);
             setSavedThreshold(th);
@@ -2382,7 +2382,7 @@
         : threshold <= 0.35
         ? "Balanced (0.30-0.35) — standard event discovery"
         : threshold <= 0.50
-        ? "Recommended Precision (0.40-0.50) — verified attendees only (Default: 0.45)"
+        ? "Recommended Precision (0.45-0.55) — verified attendees only (Default: 0.50)"
         : "Ultra Strict (0.55+) — near-identical studio portraits only";
 
       return (
@@ -2689,22 +2689,35 @@
                         <div style={{
                           textAlign: 'center',
                           padding: '42px 20px',
-                          background: 'rgba(15, 23, 42, 0.55)',
-                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          background: results.multiple_faces ? 'rgba(245, 158, 11, 0.10)' : 'rgba(15, 23, 42, 0.55)',
+                          border: results.multiple_faces ? '1px solid rgba(245, 158, 11, 0.45)' : '1px solid rgba(255, 255, 255, 0.08)',
                           borderRadius: '16px',
                           marginTop: '12px'
                         }}>
-                          <div style={{ fontSize: 15, fontWeight: 700, color: '#f8fafc', marginBottom: 6 }}>
-                            {results.no_face ? "No Recognizable Face Detected (null)" : "No Matching Photos Found (null)"}
+                          <div style={{ fontSize: 15, fontWeight: 700, color: results.multiple_faces ? '#fbbf24' : '#f8fafc', marginBottom: 6 }}>
+                            {results.multiple_faces
+                              ? `Multiple Faces Detected (${results.faces_detected} faces) — Only 1 Face Required`
+                              : results.no_face
+                              ? "No Recognizable Face Detected (null)"
+                              : "No Matching Photos Found (null)"}
                           </div>
-                          <div style={{ fontSize: 13, color: '#94a3b8', maxWidth: 420, margin: '0 auto 16px' }}>
-                            {results.no_face
+                          <div style={{ fontSize: 13, color: results.multiple_faces ? '#fde68a' : '#94a3b8', maxWidth: 460, margin: '0 auto 18px', lineHeight: 1.5 }}>
+                            {results.multiple_faces
+                              ? (results.message || "Only 1 face is required when taking a selfie so the AI does not get confused. Please retake with only yourself in the frame.")
+                              : results.no_face
                               ? "No clear human face was found in this image. Please upload or capture a clear front-facing photo."
                               : "There is no matching image for this person in the indexed event dataset at the current similarity threshold."}
                           </div>
-                          <button className="btn-clear" onClick={clearAll} style={{ margin: '0 auto' }}>
-                            <IconX /> Clear Search
-                          </button>
+                          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+                            {results.multiple_faces && (
+                              <button className="btn-selfie" onClick={() => openCamera()}>
+                                <IconCamera /> Retake Selfie (1 Face Only)
+                              </button>
+                            )}
+                            <button className="btn-clear" onClick={clearAll}>
+                              <IconX /> Clear Search
+                            </button>
+                          </div>
                         </div>
                       ) : (
                       <div className="split-layout">
@@ -2882,7 +2895,7 @@
                     {/* Search Sensitivity */}
                     <div className="settings-card">
                       <div className="settings-card-title">Search Sensitivity</div>
-                      <div className="settings-card-desc">Adjust how closely faces must match to appear in results (Default: 0.45)</div>
+                      <div className="settings-card-desc">Adjust how closely faces must match to appear in results (Default: 0.50)</div>
                       <div className="settings-row">
                         <span className="settings-row-label">Threshold (Working)</span>
                         <span className="settings-row-value">{threshold.toFixed(2)}</span>

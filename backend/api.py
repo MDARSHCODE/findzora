@@ -288,14 +288,14 @@ async def upload_photos(background_tasks: BackgroundTasks, files: List[UploadFil
 async def search_faces(
     file: Optional[UploadFile] = File(None),
     query_filename: Optional[str] = Form(None),
-    threshold: Optional[float] = Form(0.45),
+    threshold: Optional[float] = Form(0.50),
     top_k: Optional[int] = Form(50),
 ):
     # Safely cast form inputs
     try:
-        thresh_val = float(threshold) if threshold is not None else 0.45
+        thresh_val = float(threshold) if threshold is not None else 0.50
     except (ValueError, TypeError):
-        thresh_val = 0.40
+        thresh_val = 0.50
 
     try:
         top_k_val = int(top_k) if top_k is not None else 50
