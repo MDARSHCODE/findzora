@@ -119,12 +119,7 @@ class FaceIndexEngine:
         self.faiss_index = idx
         faiss.write_index(idx, str(FAISS_INDEX_FILE))
 
-    MIN_FACE_CONFIDENCE = 0.85
-    MIN_FACE_SIZE = 40
-
-    def extract_faces_from_image(self, img_path: Path, min_conf: float = None, min_size: int = None):
-        conf_gate = self.MIN_FACE_CONFIDENCE if min_conf is None else min_conf
-        size_gate = self.MIN_FACE_SIZE if min_size is None else min_size
+    def extract_faces_from_image(self, img_path: Path):
         try:
             faces = DeepFace.represent(
                 img_path=str(img_path),
@@ -133,15 +128,7 @@ class FaceIndexEngine:
                 enforce_detection=True,
                 align=True,
             )
-            qualified = []
-            for f in faces:
-                conf = float(f.get("face_confidence", 0.0))
-                area = f.get("facial_area", {})
-                w = int(area.get("w", 0))
-                h = int(area.get("h", 0))
-                if conf >= conf_gate and w >= size_gate and h >= size_gate:
-                    qualified.append(f)
-            return qualified
+            return [f for f in faces if float(f.get("face_confidence", 0.0)) >= 0.70]
         except Exception:
             return []
 
@@ -286,7 +273,7 @@ class FaceIndexEngine:
                 print(f"[✓] Live-indexed {processed_count} snap(s) | Total faces: {len(self.embeddings)}")
         return processed_count
 
-    def search_person(self, query_img_path: Path, threshold: float = 0.50, top_k: int = 50):
+    def search_person(self, query_img_path: Path, threshold: float = 0.45, top_k: int = 50):
         if not query_img_path.exists():
             raise FileNotFoundError(f"Query image missing: {query_img_path}")
 
@@ -294,32 +281,7 @@ class FaceIndexEngine:
             raise RuntimeError("Index is empty. Please run indexer first.")
 
         t0 = time.perf_counter()
-        # Use relaxed detection gate first to catch any 2nd/3rd background face in a selfie
-        all_detected = self.extract_faces_from_image(query_img_path, min_conf=0.70, min_size=24)
-        if len(all_detected) > 1:
-            return {
-                "query_image": str(query_img_path.name),
-                "threshold": float(threshold),
-                "total_faces_indexed": int(self.faiss_index.ntotal),
-                "matches_count": 0,
-                "query_extract_time_s": float(round(time.perf_counter() - t0, 3)),
-                "faiss_search_time_ms": 0.0,
-                "multiple_faces": True,
-                "faces_detected": int(len(all_detected)),
-                "message": (
-                    f"Detected {len(all_detected)} faces in your selfie. "
-                    "Only 1 face is required so the AI does not get confused. "
-                    "Please retake or upload a photo with only your face."
-                ),
-                "results": [],
-            }
-
-        q_faces = [
-            f for f in all_detected
-            if float(f.get("face_confidence", 0.0)) >= self.MIN_FACE_CONFIDENCE
-            and int(f.get("facial_area", {}).get("w", 0)) >= self.MIN_FACE_SIZE
-            and int(f.get("facial_area", {}).get("h", 0)) >= self.MIN_FACE_SIZE
-        ]
+        q_faces = self.extract_faces_from_image(query_img_path)
         if not q_faces:
             return {
                 "query_image": str(query_img_path.name),
@@ -332,6 +294,9 @@ class FaceIndexEngine:
                 "message": "No recognizable face found in query photograph.",
                 "results": [],
             }
+
+        if len(q_faces) > 1:
+            q_faces = sorted(q_faces, key=lambda x: x.get("face_confidence", 0), reverse=True)
 
         query_emb = np.array(q_faces[0]["embedding"], dtype=np.float32)
         norm_query = l2_normalize(query_emb)
@@ -348,12 +313,7 @@ class FaceIndexEngine:
             if idx == -1 or score < threshold:
                 continue
             face_info = faces_meta[idx]
-            bbox = face_info.get("bounding_box", {})
-            if (
-                float(face_info.get("confidence", 1.0)) < self.MIN_FACE_CONFIDENCE
-                or int(bbox.get("w", self.MIN_FACE_SIZE)) < self.MIN_FACE_SIZE
-                or int(bbox.get("h", self.MIN_FACE_SIZE)) < self.MIN_FACE_SIZE
-            ):
+            if float(face_info.get("confidence", 1.0)) < 0.70:
                 continue
             p_name = face_info["photo_name"]
 
