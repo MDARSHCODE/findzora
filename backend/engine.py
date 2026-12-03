@@ -79,8 +79,10 @@ class FaceIndexEngine:
             "faces": [],
         }
         self.faiss_index = None
+        self._collapse_dir = None
         self._lock = threading.Lock()
         self.load_index()
+        self._update_collapse_dir()
 
     def load_index(self):
         if METADATA_FILE.exists() and EMBEDDINGS_FILE.exists():
@@ -108,6 +110,31 @@ class FaceIndexEngine:
         self.metadata["updated_at"] = datetime.now().isoformat()
         with open(METADATA_FILE, "w", encoding="utf-8") as f:
             json.dump(self.metadata, f, indent=2)
+
+    def _update_collapse_dir(self):
+        """Compute the unit centroid of saturated/collapsed ArcFace vectors (raw norm > 7.5)."""
+        if not self.embeddings:
+            self._collapse_dir = None
+            return
+        arr = np.array(self.embeddings, dtype=np.float32)
+        norms = np.linalg.norm(arr, axis=1)
+        high = arr[norms > 7.5]
+        if len(high) == 0:
+            self._collapse_dir = None
+            return
+        norm_high = l2_normalize(high)
+        self._collapse_dir = l2_normalize(norm_high.mean(axis=0))[0]
+
+    def _is_collapsed_embedding(self, emb: np.ndarray) -> bool:
+        """Detect occluded/corrupted ArcFace embeddings that collapse to a singular direction."""
+        raw_norm = float(np.linalg.norm(emb))
+        if raw_norm > 6.5:
+            return True
+        if self._collapse_dir is not None:
+            unit = l2_normalize(emb)[0]
+            if float(np.dot(unit, self._collapse_dir)) > 0.70:
+                return True
+        return False
 
     def rebuild_faiss(self):
         if len(self.embeddings) == 0:
@@ -299,6 +326,18 @@ class FaceIndexEngine:
             q_faces = sorted(q_faces, key=lambda x: x.get("face_confidence", 0), reverse=True)
 
         query_emb = np.array(q_faces[0]["embedding"], dtype=np.float32)
+        if self._is_collapsed_embedding(query_emb):
+            return {
+                "query_image": str(query_img_path.name),
+                "threshold": float(threshold),
+                "total_faces_indexed": int(self.faiss_index.ntotal),
+                "matches_count": 0,
+                "query_extract_time_s": float(round(time.perf_counter() - t0, 3)),
+                "faiss_search_time_ms": 0.0,
+                "no_face": True,
+                "message": "Face is occluded or unclear. Please remove any hand/obstruction and try again.",
+                "results": [],
+            }
         norm_query = l2_normalize(query_emb)
         query_time = time.perf_counter() - t0
 
@@ -314,6 +353,8 @@ class FaceIndexEngine:
                 continue
             face_info = faces_meta[idx]
             if float(face_info.get("confidence", 1.0)) < 0.70:
+                continue
+            if idx < len(self.embeddings) and self._is_collapsed_embedding(self.embeddings[idx]):
                 continue
             p_name = face_info["photo_name"]
 
