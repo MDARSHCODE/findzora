@@ -124,6 +124,55 @@ $$\text{Match} = \begin{cases} \text{Yes (Include Photo)}, & \text{if } \hat{\ma
 
 ---
 
+## Under the Hood — QR Code, Camera, Zoom, HTTPS & Live Storage (Simple Guide)
+
+### 1. How the QR Code Is Created (`backend/api.py` → `generate_qr_image`)
+1. On startup, `get_local_ip()` (`backend/config.py`) opens a dummy UDP socket to `8.8.8.8:80` (no data sent) to read your laptop's active Wi-Fi IPv4 address (e.g. `10.x.x.x` or `192.168.x.x`).
+2. It builds the attendee URL: `https://<local-ip>:<port>/search`.
+3. `cv2.QRCodeEncoder.create().encode(url)` turns that URL into a binary QR matrix (`0` = black, `255` = white).
+4. `cv2.resize(..., interpolation=cv2.INTER_NEAREST)` scales it by `6x` with razor-sharp pixel edges, and `cv2.copyMakeBorder(..., 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=255)` adds a **24px pure-white quiet zone** so phone cameras detect the finder patterns reliably.
+5. **Two places use this helper:**
+   - `GET /api/qr` streams it as a PNG for the `/cameraman` **QR Code** flyer (with Copy URL, Download PNG, and Print PDF).
+   - `launch_qr_popup()` opens it immediately in a **Tkinter** window on the host laptop at startup.
+
+### 2. How Camera Connection & Fallback Work (`static_search.html` & `api_html.py`)
+1. Both `/search` (Selfie modal) and `/cameraman` (DSLR viewfinder) connect to your webcam/phone camera using the browser's WebRTC **`navigator.mediaDevices.getUserMedia()`** API.
+2. **Double-Tap Flip:** Tapping twice within `350ms` toggles `facingMode` between `'user'` (front selfie camera) and `'environment'` (rear camera), stopping old video tracks first (`track.stop()`).
+3. **Multi-Camera Hardware Fallback:** On Windows, virtual cameras (OBS) or Windows Hello IR cameras can throw `Device in use`. If the first `getUserMedia` call fails, FindZora automatically:
+   - Retries with `{ video: true, audio: false }`
+   - Calls `navigator.mediaDevices.enumerateDevices()`, deprioritizes virtual/IR camera labels, and opens the first working physical webcam.
+
+### 3. How Zoom Works (`/cameraman` `1.0x–4.0x` & `/search` `1.0x–3.5x`)
+1. **Hardware Optical/Sensor Zoom:** If your phone camera supports hardware zoom (`track.getCapabilities().zoom`), FindZora applies `track.applyConstraints({ advanced: [{ zoom: level }] })`.
+2. **Digital Preview & Canvas Crop Fallback:** Simultaneously (or on laptops without hardware zoom), the live `<video>` preview scales smoothly via CSS `transform: scale(zoom)` (while preserving `scaleX(-1)` mirror mode on front selfies), and the `<canvas>` capture crops the central zoomed region when snapping.
+
+### 4. How HTTPS / TLS Is Enabled Over Local Wi-Fi (`src/cameraman_web.py` & `backend/api.py`)
+- **Why HTTPS is required:** Modern mobile browsers (Chrome, Safari) **block camera access (`getUserMedia`)** on non-HTTPS LAN IPs (`http://192.168...`).
+- **How FindZora handles it:** `ensure_ssl_certificates(CERTS_DIR)` automatically generates a self-signed TLS certificate (`certs/cert.pem`) and private key (`certs/key.pem`) using Python `cryptography` (or OpenSSL) and passes them directly to `uvicorn.run(app, ssl_certfile=..., ssl_keyfile=...)`.
+- On a phone's first visit, tap **Advanced → Proceed** to trust the local certificate.
+
+### 5. How Live Photos Are Stored & Indexed (`backend/api.py` & `backend/engine.py`)
+1. **Capture & Upload:** Clicking the shutter on `/cameraman` converts the `<canvas>` frame to JPEG and sends it to `POST /api/upload`.
+2. **Staging (`incoming/`):** `upload_photos()` saves the file with a unique timestamped name into `dataset/Primary_Dataset_Live/incoming/` and queues `engine.process_incoming_photos` via FastAPI `BackgroundTasks`.
+3. **Atomic Move & Incremental FAISS Add:** Protected by `threading.Lock()`, `process_incoming_photos()`:
+   - Moves each image from `incoming/` → `dataset/Primary_Dataset_Live/indexed/`
+   - Extracts RetinaFace + 512-D ArcFace embeddings (skipping any collapsed/occluded vectors)
+   - Appends new embeddings directly into memory via `self.faiss_index.add(norm_new)` (no full rebuild) and updates `index/embeddings.npy`, `index/faiss.index`, and `index/metadata.json`.
+4. **Pre-Search Flush:** Whenever an attendee calls `POST /api/search`, the server runs `engine.process_incoming_photos()` first so even a photo snapped moments earlier is immediately searchable.
+
+### 6. Technologies & Important Code Files Summary
+
+| Technology / File | Role in FindZora |
+|---|---|
+| **FastAPI + Uvicorn** (`backend/api.py`) | HTTPS REST API, routes (`/search`, `/home`, `/cameraman`, `/api/upload`, `/api/search`, `/api/qr`, `/api/database`, `/docs`), Tkinter QR popup, and background tasks |
+| **DeepFace + RetinaFace + ArcFace** (`backend/engine.py`) | Face detection, 5-point affine alignment, 512-D embeddings, FAISS `IndexFlatIP`, incremental live indexing, and the ArcFace Occlusion Gate |
+| **OpenCV + Pillow + Tkinter** (`backend/api.py`) | Native QR encoding (`QRCodeEncoder`), 24px white quiet-zone padding, and instant desktop QR popup |
+| **React 18 + Axios + JSZip** (`backend/static_search.html`) | Attendee Discovery SPA (**Home**, **Saved**, **Settings**), selfie modal (zoom + double-tap flip), `null` empty-state, and bulk `.zip` download |
+| **DSLR Hub Template** (`backend/api_html.py`) | 3-tab Cameraman Hub (**Capture**, **Dataset** with PIN `6565`, **QR Code** flyer + PDF print) |
+| **Config & SSL** (`backend/config.py`, `src/cameraman_web.py`) | Dataset paths, `get_local_ip()`, model constants (`ArcFace`, `retinaface`, `512`), and self-signed TLS cert generator |
+
+---
+
 ## Quick Start – Version 1
 
 ### 1. Prerequisites
