@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FindZora Project Report – 2611022250104</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      color: #111827;
+      background: #e5e7eb;
+      font-size: 11pt;
+      line-height: 1.52;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 210mm;
+      height: 296.5mm;
+      padding: 18mm 20mm 18mm 20mm;
+      margin: 8mm auto;
+      background: #ffffff;
+      position: relative;
+      page-break-after: always;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+    .page:last-child {
+      page-break-after: auto;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .page {
+        margin: 0;
+        box-shadow: none;
+      }
+    }
+
+    /* Running Header & Footer */
+    .doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #4b5563;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .doc-footer {
+      position: absolute;
+      bottom: 12mm;
+      left: 20mm;
+      right: 20mm;
+      display: flex;
+      justify-content: space-between;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 8.5pt;
+      color: #4b5563;
+      border-top: 1px solid #d1d5db;
+      padding-top: 4px;
+    }
+
+    /* Typography */
+    h1.sec-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 15pt;
+      font-weight: 700;
+      color: #1e1b4b;
+      border-left: 4px solid #5b21b6;
+      padding-left: 10px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    h2.sub-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #312e81;
+      margin: 12px 0 6px;
+    }
+    h3.mini-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1f2937;
+      margin: 8px 0 4px;
+    }
+    p {
+      text-align: justify;
+      margin-bottom: 8px;
+    }
+    ul, ol {
+      margin: 6px 0 10px 20px;
+    }
+    li {
+      margin-bottom: 4px;
+      text-align: justify;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #1e1b4b;
+      color: #ffffff;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-weight: 600;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Callouts & Formulas */
+    .box {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-left: 4px solid #6d28d9;
+      padding: 9px 12px;
+      border-radius: 4px;
+      margin: 10px 0;
+    }
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-align: center;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 11.5pt;
+      margin: 10px 0;
+    }
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      border-radius: 3px;
+    }
+    code {
+      padding: 1px 4px;
+    }
+    pre {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      white-space: pre-wrap;
+      margin: 8px 0;
+      line-height: 1.38;
+    }
+
+    /* Cover & Ack specific */
+    .cover-wrap {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      border: 2px solid #1e1b4b;
+      padding: 16mm 14mm;
+    }
+    .univ-banner {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #7f1d1d;
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+    .univ-sub {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+    .univ-act {
+      font-size: 8.5pt;
+      font-style: italic;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .cover-title-box {
+      background: #f8fafc;
+      border-top: 2px solid #1e1b4b;
+      border-bottom: 2px solid #1e1b4b;
+      padding: 14px 12px;
+      margin: 14px 0;
+    }
+    .cover-project-title {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #1e1b4b;
+      line-height: 1.38;
+    }
+    .cover-meta {
+      text-align: left;
+      width: 88%;
+      margin: 0 auto;
+      font-size: 11pt;
+    }
+    .cover-meta td {
+      border: none;
+      background: transparent !important;
+      padding: 5px 6px;
+    }
+    .ack-title {
+      text-align: center;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #1e1b4b;
+      text-decoration: underline;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+    .ack-body p {
+      font-size: 11.5pt;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 42px;
+      font-weight: 600;
+    }
+    .sig-block {
+      width: 44%;
+      text-align: center;
+      border-top: 1px solid #334155;
+      padding-top: 6px;
+      font-size: 10.5pt;
+    }
+    .svg-wrap {
+      text-align: center;
+      margin: 8px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PAGE 1: COVER PAGE
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="cover-wrap">
+      <div>
+        <div class="univ-banner">ALLIANCE UNIVERSITY</div>
+        <div class="univ-sub">Alliance School of Advanced Computing</div>
+        <div class="univ-act">Private University established in Karnataka State by Act No. 34 of year 2010<br>Recognized by the University Grants Commission (UGC), New Delhi</div>
+      </div>
+
+      <div>
+        <svg width="86" height="86" viewBox="0 0 100 100" aria-label="Alliance University Crest">
+          <circle cx="50" cy="50" r="46" fill="#1e293b" stroke="#7f1d1d" stroke-width="3"/>
+          <circle cx="50" cy="50" r="36" fill="#ffffff"/>
+          <path d="M26,26 L74,26 L74,56 Q50,82 26,56 Z" fill="#1e1b4b" stroke="#7f1d1d" stroke-width="2"/>
+          <text x="50" y="54" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="22" font-weight="bold">AU</text>
+        </svg>
+        <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:11.5pt;font-weight:700;color:#475569;margin-top:8px;">
+          MAJOR PROJECT DOCUMENTATION
+        </div>
+      </div>
+
+      <div class="cover-title-box">
+        <div style="font-size:9.5pt;font-weight:700;color:#5b21b6;letter-spacing:1px;margin-bottom:6px;">PROJECT TITLE (IEEE FORMAT)</div>
+        <div class="cover-project-title">
+          FindZora: Real-Time Privacy-Preserving Event Photo Discovery Using RetinaFace, ArcFace Embeddings, and Sub-Millisecond FAISS Vector Indexing
+        </div>
+      </div>
+
+      <table class="cover-meta">
+        <tr><td style="width:40%;font-weight:700;">Student Name</td><td>: ______________________________</td></tr>
+        <tr><td style="font-weight:700;">Register Number</td><td>: <strong>2611022250104</strong></td></tr>
+        <tr><td style="font-weight:700;">Project Guide</td><td>: Oleti Durga Bravish</td></tr>
+        <tr><td style="font-weight:700;">Academic Year</td><td>: 2026 – 2028</td></tr>
+      </table>
+
+      <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:11pt;color:#1e293b;line-height:1.55;">
+        <strong>Department of Computer Applications</strong><br>
+        Program – Master of Computer Applications (MCA)<br>
+        <strong>Semester 1</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       PAGE 2: ACKNOWLEDGEMENT
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div style="padding-top: 8mm;">
+      <div class="ack-title">ACKNOWLEDGEMENT</div>
+
+      <div class="ack-body">
+        <p>I would like to express my sincere gratitude to everyone who supported and guided me throughout the successful completion of this project.</p>
+        <p>I am thankful to my Project Guide for providing valuable guidance, suggestions, encouragement, and continuous support throughout the development of this project. I also express my gratitude to the faculty members and my institution for providing the necessary resources and a supportive learning environment.</p>
+        <p>I would also like to thank my friends and classmates for their cooperation and support during the completion of this project. Finally, I am deeply grateful to my family for their constant encouragement, motivation, and support.</p>
+        <p>I sincerely thank everyone who contributed directly or indirectly to the successful completion of this project.</p>
+      </div>
+
+      <table style="margin-top:24px;border:none;">
+        <tr><td style="border:none;background:none;width:38%;font-weight:700;">Student Name</td><td style="border:none;background:none;">: ______________________________</td></tr>
+        <tr><td style="border:none;background:none;font-weight:700;">Register Number</td><td style="border:none;background:none;">: <strong>2611022250104</strong></td></tr>
+        <tr><td style="border:none;background:none;font-weight:700;">Project Title</td><td style="border:none;background:none;">: FindZora: Real-Time Privacy-Preserving Event Photo Discovery Using RetinaFace, ArcFace Embeddings, and Sub-Millisecond FAISS Vector Indexing</td></tr>
+        <tr><td style="border:none;background:none;font-weight:700;">Project Faculty &amp; Project Guide Name</td><td style="border:none;background:none;">: <strong>Oleti Durga Bravish</strong></td></tr>
+      </table>
+
+      <div class="sig-row" style="margin-top:68px;">
+        <div class="sig-block">Signature of Student</div>
+        <div class="sig-block">Signature of Faculty &amp; Project Guide</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 1 (PAGE 3): ABSTRACT & TABLE OF CONTENTS
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">1. Abstract</h1>
+    <p>Large-scale social, academic, and cultural events generate thousands of high-resolution photographs across multiple cameras within a short timeframe. Attendees seeking photographs containing themselves are traditionally forced to manually browse unorganized cloud folders or wait days for post-event curation. Existing cloud-based photo-tagging services introduce high network bandwidth overhead, third-party biometric privacy risks, and noticeable latency between photo capture and attendee availability.</p>
+    <p><strong>FindZora</strong> addresses these limitations through an on-premise, privacy-preserving, real-time facial photo discovery platform built with Python, FastAPI, RetinaFace, ArcFace, and FAISS. The system separates operational responsibilities into two dedicated Local Area Network (LAN) HTTPS portals: a <strong>Pro Cameraman Hub</strong> (<code>/cameraman</code>) for DSLR-style live capture, PIN-protected (<code>6565</code>) dataset inspection, and QR flyer distribution; and an <strong>Attendee Discovery Portal</strong> (<code>/search</code>) featuring a streamlined three-tab interface (Home, Saved, Settings) with instant selfie or image matching.</p>
+    <p>Every incoming photograph is processed by <strong>RetinaFace</strong> for multi-scale face localization and 5-point facial landmark alignment, followed by <strong>ArcFace</strong> to extract a 512-dimensional deep feature embedding. Embeddings are L2-normalized and indexed incrementally into a <strong>FAISS <code>IndexFlatIP</code></strong> vector store, reducing inner-product search across 944 cataloged faces to <strong>3.63 ms</strong> at a calibrated cosine similarity threshold of <strong>0.45</strong>. To eliminate false positives caused by occluded or degraded faces, FindZora introduces a novel <strong>ArcFace Singularity / Occlusion Gate</strong> that detects high-norm collapsed embeddings (<code>raw norm &gt; 6.5</code> or cosine similarity <code>&gt; 0.70</code> to the collapsed centroid) and rejects them cleanly as <code>null</code>.</p>
+    <div class="box">
+      <strong>IEEE Index Terms:</strong> Face Recognition, RetinaFace, ArcFace, Cosine Similarity, FAISS IndexFlatIP, Incremental Vector Indexing, Occlusion Filtering, Edge Privacy, FastAPI.
+    </div>
+
+    <h2 class="sub-title">Documentation Index (22 Pages)</h2>
+    <table>
+      <thead><tr><th style="width:12%;">Section</th><th>Title</th><th style="width:18%;">Doc Pages</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Abstract &amp; IEEE Index Terms</td><td>Page 1 (3)</td></tr>
+        <tr><td>2</td><td>Introduction &amp; Project Evolution (v1.0 – v6.0)</td><td>Pages 2–3 (4–5)</td></tr>
+        <tr><td>3</td><td>Problem Statement &amp; Quantitative Objectives</td><td>Page 4 (6)</td></tr>
+        <tr><td>4</td><td>Existing System &amp; Comparative Limitations</td><td>Page 5 (7)</td></tr>
+        <tr><td>5</td><td>Proposed System Architecture &amp; Dual-Portal Design</td><td>Pages 6–7 (8–9)</td></tr>
+        <tr><td>6</td><td>About Dataset &amp; Biometric Index Structure</td><td>Pages 8–9 (10–11)</td></tr>
+        <tr><td>7</td><td>Technologies Used &amp; Mathematical Foundations</td><td>Pages 10–12 (12–14)</td></tr>
+        <tr><td>8</td><td>Data Flow Diagrams (Level 0, Level 1, Level 2)</td><td>Pages 13–15 (15–17)</td></tr>
+        <tr><td>9</td><td>System Output, Portals &amp; Verification Benchmarks</td><td>Pages 16–19 (18–21)</td></tr>
+        <tr><td>10</td><td>Testing, Security &amp; Zero-Persistence Privacy Analysis</td><td>Pages 20–21 (22–23)</td></tr>
+        <tr><td>11</td><td>Conclusion, Future Enhancements &amp; IEEE References</td><td>Page 22 (24)</td></tr>
+      </tbody>
+    </table>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 1 of 22 (Page 3)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 2 (PAGE 4): INTRODUCTION PART 1
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">2. Introduction</h1>
+    <p>Digital photography has transformed how memories are documented at weddings, university convocations, corporate conferences, and cultural festivals. With modern mirrorless cameras, DSLRs, and high-resolution smartphones, an event photographer routinely captures between 1,000 and 5,000 photographs in a single day. While capturing high-quality imagery has become effortless, <strong>personalized photo distribution</strong> remains a persistent bottleneck.</p>
+    <p>In a typical event workflow, guests want immediate access to photographs in which they appear—ideally while the event is still underway—without scrolling through thousands of unrelated group shots. Conversely, event organizers and photographers require a system that protects attendee privacy by ensuring guests only retrieve photos matching their own face rather than browsing an entire public gallery.</p>
+
+    <h2 class="sub-title">2.1 Rise of Deep Metric Learning in Face Retrieval</h2>
+    <p>Classical computer vision techniques such as Eigenfaces (PCA), Fisherfaces (LDA), and Local Binary Patterns (LBP) struggled under real-world event conditions involving pose variations, uneven stage lighting, eyeglasses, and partial crowds. Modern deep metric learning models overcome these challenges by mapping aligned facial regions onto a discriminative 512-dimensional hypersphere. Specifically, <strong>RetinaFace</strong> provides robust multi-scale face localization alongside five facial landmarks (left eye, right eye, nose, and mouth corners), while <strong>ArcFace</strong> (Additive Angular Margin Loss) enforces tight intra-class compactness and wide inter-class angular separation.</p>
+
+    <h2 class="sub-title">2.2 On-Premise Edge AI vs. Cloud Dependency</h2>
+    <p>Most commercial photo-sharing platforms require uploading gigabytes of raw photographs to remote cloud servers before indexing begins. At crowded venues with congested cellular networks or restricted campus Wi-Fi, cloud synchronization stalls. Furthermore, transmitting unencrypted attendee biometrics to third-party servers raises serious data-governance concerns. FindZora solves both problems by executing the entire computer-vision and vector-search pipeline locally on the host laptop over an encrypted <strong>LAN HTTPS</strong> connection.</p>
+
+    <h2 class="sub-title">2.3 Key Innovations in FindZora Version 6.0</h2>
+    <ul>
+      <li><strong>Zero-Delay Incremental Live Indexing:</strong> Newly captured cameraman snaps are appended directly to the in-memory FAISS index via <code>faiss_index.add()</code> without rebuilding existing vectors, and any queued snaps are flushed automatically before search.</li>
+      <li><strong>Offline OpenCV QR Distribution:</strong> Generates high-contrast QR codes with a 24-pixel white quiet zone both via <code>/api/qr</code> and an instant Tkinter GUI popup at server boot.</li>
+      <li><strong>Collapsed-Embedding Occlusion Gate:</strong> Detects and rejects occluded or severely degraded faces (such as hands covering the mouth/nose) that collapse onto a singular high-norm ArcFace vector, returning <code>null</code> instead of false matches.</li>
+      <li><strong>Strict Role Separation:</strong> Attendees use a clean 3-tab discovery portal (<code>/search</code>), while photographers operate a PIN-protected (<code>6565</code>) capture, dataset, and QR hub (<code>/cameraman</code>).</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 2 of 22 (Page 4)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 3 (PAGE 5): INTRODUCTION PART 2 (EVOLUTION & OBJECTIVES)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">2.4 Project Evolution (Version 1.0 to Version 6.0)</h2>
+    <p>FindZora was engineered iteratively across six major architectural milestones, progressing from a command-line prototype to a production-ready real-time event platform:</p>
+    <table>
+      <thead><tr><th style="width:12%;">Version</th><th style="width:28%;">Milestone</th><th>Core Engineering Capability Delivered</th></tr></thead>
+      <tbody>
+        <tr><td><strong>v1.0</strong></td><td>CLI Baseline</td><td>Single-script query vs. gallery comparison using DeepFace RetinaFace + ArcFace and brute-force NumPy cosine similarity.</td></tr>
+        <tr><td><strong>v2.0</strong></td><td>Persistent Index</td><td>Decoupled indexing from search using <code>embeddings.npy</code> and <code>metadata.json</code> to avoid re-extracting gallery faces on every query.</td></tr>
+        <tr><td><strong>v3.0</strong></td><td>Live Ingestion</td><td>Dual-dataset architecture separating static <code>Primary_Dataset</code> from <code>Primary_Dataset_Live/incoming</code> and <code>indexed</code>.</td></tr>
+        <tr><td><strong>v4.0</strong></td><td>FAISS + FastAPI</td><td>Replaced linear NumPy scans with FAISS <code>IndexFlatIP</code> for sub-millisecond retrieval behind RESTful FastAPI endpoints.</td></tr>
+        <tr><td><strong>v5.0</strong></td><td>Dual Web Portals</td><td>Introduced React 18 Attendee Discovery UI, DSLR-style Cameraman Viewfinder, self-signed LAN HTTPS, and PIN-protected dataset access.</td></tr>
+        <tr><td><strong>v6.0</strong></td><td>Production Final</td><td>3-tab Cameraman Hub, 3-tab mobile-responsive Search Portal, Tkinter startup QR popup, incremental FAISS add, model warmup, and occlusion gate.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">2.5 Scope and Primary Objectives</h2>
+    <ol>
+      <li><strong>Sub-Millisecond Retrieval:</strong> Achieve vector similarity search latency below 10 ms across ~1,000 indexed faces using FAISS <code>IndexFlatIP</code>.</li>
+      <li><strong>Real-Time Live Ingestion:</strong> Enable photographers to capture frames directly from mobile or laptop cameras and make them searchable within seconds.</li>
+      <li><strong>Strict Precision &amp; Null Safety:</strong> Guarantee that unrecognizable, non-face, or heavily occluded queries return <code>0</code> matches (<code>null</code>) rather than unrelated crowd photos.</li>
+      <li><strong>Zero-Persistence Attendee Privacy:</strong> Process query selfies in temporary storage and unlink them immediately after vector extraction in a <code>finally</code> block.</li>
+      <li><strong>Cross-Device Mobile Responsiveness:</strong> Deliver a frictionless mobile browser experience using <code>100vw</code> containment, <code>100dvh</code> viewport sizing, and multi-camera fallback.</li>
+    </ol>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 3 of 22 (Page 5)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 4 (PAGE 6): PROBLEM STATEMENT
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">3. Problem Statement</h1>
+    <p>At large-scale events, attendees face severe friction when attempting to locate their personal photographs from massive, unindexed collections captured by event photographers. Conversely, sharing raw photo dumps publicly compromises guest privacy and wastes time. Designing an automated, real-time facial retrieval system for live events presents four distinct technical challenges:</p>
+
+    <h2 class="sub-title">3.1 Core Technical Challenges</h2>
+    <ul>
+      <li><strong>Challenge 1 – Scale &amp; Linear Scan Latency:</strong> Naive face comparison loops over every stored embedding sequentially ($O(N \cdot d)$ in pure Python), causing noticeable delays as event galleries grow into thousands of faces.</li>
+      <li><strong>Challenge 2 – Ingestion-to-Search Synchronization Gap:</strong> In live events, photos saved to an incoming directory remain invisible to attendees if indexing runs as a disconnected batch job or rebuilds the entire index on each capture.</li>
+      <li><strong>Challenge 3 – False Positives from Occluded or Degraded Faces:</strong> When an attendee takes a selfie with a hand covering their nose/mouth—or when background crowd faces are tiny or blurred—deep CNN feature extractors like ArcFace can saturate into a <em>collapsed high-norm singularity vector</em>. Because all degraded faces collapse toward the same direction, an occluded selfie can erroneously score <code>0.97–0.98</code> against dozens of unrelated people.</li>
+      <li><strong>Challenge 4 – Mobile Browser Security &amp; LAN Discovery:</strong> Modern mobile browsers block <code>navigator.mediaDevices.getUserMedia()</code> on non-HTTPS origins. Furthermore, attendees need a zero-typing mechanism (scannable QR code with proper quiet zones) to reach the exact local server IP and port.</li>
+    </ul>
+
+    <h2 class="sub-title">3.2 Formal Problem Formulation</h2>
+    <p>Given a dynamically growing event image set $\mathcal{D} = \mathcal{D}_{\text{primary}} \cup \mathcal{D}_{\text{live}}$ containing $M$ faces $\{f_1, f_2, \dots, f_M\}$ and a live query image $I_q$ captured by an attendee, the system must:</p>
+    <ol>
+      <li>Detect a valid, unoccluded human face $f_q$ in $I_q$ with confidence $c_q \ge 0.70$ and raw ArcFace embedding norm $\|\mathbf{e}_q\|_2 \le 6.5$; otherwise return $\emptyset$ (<code>null</code>).</li>
+      <li>Return all photos $P \in \mathcal{D}$ containing at least one valid face $f_i$ whose normalized cosine similarity satisfies $\hat{\mathbf{e}}_q \cdot \hat{\mathbf{e}}_i \ge \tau$ (with default $\tau = 0.45$), ranked in descending order of best match score.</li>
+      <li>Execute vector matching in sub-10 ms while deleting $I_q$ immediately post-search.</li>
+    </ol>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 4 of 22 (Page 6)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 5 (PAGE 7): EXISTING SYSTEM
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">4. Existing System</h1>
+    <p>Before FindZora, event organizers and attendees relied on three traditional photo distribution workflows, each exhibiting significant usability, latency, or privacy shortcomings.</p>
+
+    <h2 class="sub-title">4.1 Manual Cloud Drives &amp; Messaging Groups</h2>
+    <p>Photographers commonly upload compressed or full-resolution albums to Google Drive, Dropbox, or WhatsApp groups several days after an event. Every attendee must download or scroll through hundreds of irrelevant images to find a handful of personal photos. Messaging apps also strip EXIF quality and compress resolution, while exposing every guest's photographs to every member of the group.</p>
+
+    <h2 class="sub-title">4.2 Commercial Cloud Face-Tagging SaaS</h2>
+    <p>Enterprise event-photo SaaS platforms provide AI face search but depend on external cloud servers, paid per-photo API quotas, and persistent cloud storage of guest biometric templates. At venues with weak cellular reception, uploading hundreds of RAW/JPEG frames stalls completely. Additionally, SaaS platforms rarely offer an integrated cameraman viewfinder that indexes directly into a local vector store.</p>
+
+    <h2 class="sub-title">4.3 Baseline Open-Source Face Scripts</h2>
+    <p>Standalone GitHub scripts using <code>DeepFace.find()</code> or <code>face_recognition</code> re-scan image directories linearly on every query, use <code>enforce_detection=False</code> (causing blank or non-face images to match random photos), and lack a mobile-responsive web interface, HTTPS camera access, or QR onboarding.</p>
+
+    <h2 class="sub-title">4.4 Comparative Limitation Matrix</h2>
+    <table>
+      <thead><tr><th>Feature / Criterion</th><th>Manual Drives</th><th>Cloud AI SaaS</th><th>FindZora v6.0</th></tr></thead>
+      <tbody>
+        <tr><td>Internet Required at Venue</td><td>Yes (High Bandwidth)</td><td>Yes (Continuous)</td><td><strong>No (100% Offline LAN)</strong></td></tr>
+        <tr><td>Photo Availability Latency</td><td>1–7 Days Post-Event</td><td>Minutes (Upload-bound)</td><td><strong>Instant (Incremental FAISS)</strong></td></tr>
+        <tr><td>Search Latency (~1,000 faces)</td><td>Manual (Minutes–Hours)</td><td>500–2,000 ms (Network)</td><td><strong>3.63 ms (Local CPU)</strong></td></tr>
+        <tr><td>Biometric Query Privacy</td><td>Public Gallery Exposure</td><td>Stored on 3rd-Party Cloud</td><td><strong>Zero-Persistence (Deleted)</strong></td></tr>
+        <tr><td>Occlusion / Null Safety</td><td>N/A</td><td>Often Unhandled</td><td><strong>ArcFace Singularity Gate</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 5 of 22 (Page 7)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 6 (PAGE 8): PROPOSED SYSTEM PART 1
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">5. Proposed System</h1>
+    <p>FindZora v6.0 replaces manual browsing and cloud-dependent tagging with a unified, self-hosted <strong>FastAPI + FAISS</strong> platform served over local HTTPS. The system is architected around strict separation of duties between photographers and event attendees.</p>
+
+    <h2 class="sub-title">5.1 Dual-Portal Architecture</h2>
+    <ol>
+      <li><strong>Attendee Discovery Portal (<code>/search</code> and <code>/home</code>):</strong> A responsive React 18 Single-Page Application featuring strictly three navigation tabs: <strong>Home</strong> (selfie capture modal with zoom and double-tap camera flip, drag-and-drop upload, sample query selector, and match grid), <strong>Saved</strong> (private attendee favorites with bulk ZIP export via JSZip), and <strong>Settings</strong> (similarity threshold tuning around default <code>0.45</code> and shutter audio toggle). Raw dataset browsing and cameraman capture links are intentionally excluded from attendee navigation.</li>
+      <li><strong>Pro Cameraman Hub (<code>/cameraman</code>):</strong> A dedicated three-tab operational console:
+        <ul>
+          <li><em>Capture Tab:</em> Fullscreen DSLR-style viewfinder with live camera stream, volume-button shutter trigger, 0.5x–4.0x zoom, double-tap flip, battery telemetry, and instant upload to <code>/api/upload</code>.</li>
+          <li><em>Dataset Tab:</em> Protected by security PIN <code>6565</code>, allowing authorized photographers to inspect all five dataset partitions and preview stored images.</li>
+          <li><em>QR Code Tab:</em> Displays a high-contrast flyer for <code>https://&lt;local-ip&gt;:&lt;port&gt;/search</code> with one-click URL copy, PNG download, and PDF print export.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2 class="sub-title">5.2 Instant Startup QR Popup (Tkinter)</h2>
+    <p>Immediately upon executing <code>python -m backend.api --port 8000</code>, <code>launch_qr_popup()</code> spawns a non-blocking Tkinter GUI window on a daemon thread displaying the live LAN QR code so presenters can let attendees scan and test within seconds without opening a browser first.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 6 of 22 (Page 8)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 7 (PAGE 9): PROPOSED SYSTEM PART 2
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">5.3 Real-Time Incremental Indexing &amp; Pre-Search Flush</h2>
+    <p>To eliminate indexing lag between cameraman shutter clicks and attendee searches, FindZora implements a two-stage synchronization mechanism inside <code>backend/engine.py</code> and <code>backend/api.py</code>:</p>
+    <ul>
+      <li><strong>Background Ingestion:</strong> <code>POST /api/upload</code> writes incoming JPEG frames into <code>dataset/Primary_Dataset_Live/incoming/</code> and schedules <code>engine.process_incoming_photos</code> via FastAPI <code>BackgroundTasks</code>.</li>
+      <li><strong>Thread-Safe Incremental FAISS Update:</strong> Protected by <code>threading.Lock()</code>, <code>process_incoming_photos()</code> moves each incoming image to <code>indexed/</code>, extracts 512-D embeddings, appends them to <code>self.embeddings</code> and <code>self.metadata["faces"]</code>, and invokes <code>self.faiss_index.add(norm_new)</code> directly in memory in under 1 ms—avoiding full index rebuilds.</li>
+      <li><strong>Pre-Search Flush Guarantee:</strong> Every call to <code>POST /api/search</code> invokes <code>engine.process_incoming_photos()</code> before querying FAISS. If a cameraman snapped a photo milliseconds earlier, it is flushed and indexed before the attendee's search executes.</li>
+      <li><strong>Startup Model Warmup:</strong> A daemon thread runs <code>engine.warmup()</code> at server boot so RetinaFace and ArcFace weights are resident in RAM prior to the first request.</li>
+    </ul>
+
+    <h2 class="sub-title">5.4 Multi-Camera Fallback &amp; Quality Gating</h2>
+    <p>On Windows laptops or multi-camera phones where virtual drivers (OBS, Windows Hello IR cameras) can trigger <code>NotReadableError: Device in use</code>, both <code>/search</code> and <code>/cameraman</code> implement a cascading <code>getUserMedia</code> fallback that tries <code>facingMode</code>, drops to <code>{ video: true }</code>, and enumerates physical <code>videoinput</code> devices while deprioritizing virtual/IR cameras.</p>
+    <p>On the recognition side, <code>extract_faces_from_image()</code> enforces <code>enforce_detection=True</code> and <code>face_confidence &gt;= 0.70</code>, while <code>_is_collapsed_embedding()</code> blocks occluded or corrupted queries so invalid inputs strictly return <code>null</code>.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 7 of 22 (Page 9)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 8 (PAGE 10): ABOUT DATASET PART 1
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">6. About Dataset</h1>
+    <p>FindZora organizes event imagery and biometric test samples into structured dataset partitions under <code>d:\findzora\dataset\</code>. This separation ensures that static pre-event galleries, live cameraman captures, and attendee query samples remain cleanly isolated and auditable.</p>
+
+    <h2 class="sub-title">6.1 Dataset Partition Architecture</h2>
+    <table>
+      <thead><tr><th style="width:28%;">Partition Path</th><th style="width:22%;">Role</th><th>Contents &amp; Behavior</th></tr></thead>
+      <tbody>
+        <tr><td><code>dataset/Primary_Dataset/</code></td><td>Main Event Gallery</td><td>Curated event and multi-person photographs indexed prior to or during startup sync.</td></tr>
+        <tr><td><code>dataset/primary_dataset_1/</code></td><td>Group Benchmark Set</td><td>Multi-face group event photographs (<code>group_event_photos_*.jpg</code>) used for crowd-detection validation.</td></tr>
+        <tr><td><code>dataset/primary_dataset_2/</code></td><td>Solo &amp; Two-Person Set</td><td>Solo portraits (<code>target_person_solo_*.jpg</code>) and two-person frames (<code>two_person_events_*.jpg</code>) for precision evaluation.</td></tr>
+        <tr><td><code>dataset/Primary_Dataset_Live/incoming/</code></td><td>Live Capture Queue</td><td>Staging buffer receiving real-time cameraman uploads from <code>/api/upload</code> prior to indexing.</td></tr>
+        <tr><td><code>dataset/Primary_Dataset_Live/indexed/</code></td><td>Live Indexed Gallery</td><td>Processed cameraman captures moved atomically after RetinaFace + ArcFace extraction.</td></tr>
+        <tr><td><code>dataset/query/</code></td><td>Sample &amp; Temp Queries</td><td>Demo query portraits for evaluator testing plus ephemeral attendee selfies deleted immediately post-search.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">6.2 Biometric Index Files &amp; Storage Schema</h2>
+    <p>Extracted features are persisted locally in <code>d:\findzora\index\</code> across three synchronized artifacts:</p>
+    <ul>
+      <li><code>embeddings.npy</code>: Float32 NumPy matrix of shape <code>(944, 512)</code> storing raw 512-dimensional ArcFace vectors.</li>
+      <li><code>faiss.index</code>: Serialized FAISS <code>IndexFlatIP</code> binary index containing L2-normalized unit vectors.</li>
+      <li><code>metadata.json</code>: JSON registry mapping each sequential integer <code>face_index</code> (<code>0</code> to <code>943</code>) to <code>photo_name</code>, <code>photo_path</code>, <code>face_id_in_photo</code>, <code>confidence</code>, <code>bounding_box</code> (<code>x, y, w, h</code>), and 5-point <code>landmarks</code>.</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 8 of 22 (Page 10)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 9 (PAGE 11): ABOUT DATASET PART 2 (INDEX STATS & PRIVACY)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">6.3 Empirical Index Audit &amp; Quality Distribution</h2>
+    <p>A direct programmatic audit of the production index verified complete 1-to-1 alignment across all storage structures alongside key quality characteristics:</p>
+    <table>
+      <thead><tr><th>Metric / Audit Check</th><th>Observed Value</th><th>Significance</th></tr></thead>
+      <tbody>
+        <tr><td>FAISS Index Count (<code>ntotal</code>)</td><td><code>944</code></td><td>Total searchable face vectors loaded in RAM.</td></tr>
+        <tr><td>NumPy Matrix Shape</td><td><code>(944, 512)</code></td><td>Exact 1-to-1 match with FAISS vector count.</td></tr>
+        <tr><td>Metadata Face Entries</td><td><code>944</code> (<code>0</code> ID mismatches)</td><td>Every FAISS index ID maps deterministically to its photo metadata.</td></tr>
+        <tr><td>Raw ArcFace Norm Range</td><td><code>2.068 – 21.220</code> (mean <code>6.14</code>)</td><td>Clear front faces cluster around <code>2.3–4.0</code>; collapsed vectors exceed <code>7.5</code>.</td></tr>
+        <tr><td>Collapsed Singularity Vectors</td><td><code>241</code> faces (<code>norm &gt; 7.5</code>)</td><td>Filtered at search time via <code>_is_collapsed_embedding()</code> to prevent false matches.</td></tr>
+        <tr><td>Legacy Low-Confidence Faces</td><td><code>5</code> faces (<code>conf &lt; 0.70</code>)</td><td>Skipped during FAISS result filtering.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">6.4 Version Control &amp; Biometric Data Hygiene</h2>
+    <p>To uphold ethical AI practices and prevent accidental publication of private attendee photographs or biometric vectors, FindZora's <code>.gitignore</code> explicitly excludes <code>dataset/gallery/</code>, <code>dataset/query/</code>, <code>dataset/Primary_Dataset_Live/incoming/*.jpg</code>, <code>models/</code>, <code>index/</code>, <code>*.npy</code>, and <code>*.faiss</code> from Git tracking.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 9 of 22 (Page 11)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 10 (PAGE 12): TECHNOLOGIES USED PART 1
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">7. Technologies Used</h1>
+    <p>FindZora combines an asynchronous Python AI backend, deep computer-vision frameworks, high-speed vector indexing, and a zero-build browser frontend.</p>
+
+    <h2 class="sub-title">7.1 Complete Technology Stack</h2>
+    <table>
+      <thead><tr><th style="width:22%;">Layer</th><th style="width:25%;">Technology / Library</th><th>Purpose in FindZora</th></tr></thead>
+      <tbody>
+        <tr><td>Web Framework</td><td><strong>FastAPI</strong> + <strong>Uvicorn</strong></td><td>High-performance ASGI server serving REST APIs, Swagger (<code>/api-testing</code>), HTML portals, and HTTPS TLS.</td></tr>
+        <tr><td>Face Detection</td><td><strong>RetinaFace</strong> (via DeepFace)</td><td>Single-stage multi-scale face detector extracting bounding boxes and 5-point facial landmarks.</td></tr>
+        <tr><td>Face Recognition</td><td><strong>ArcFace</strong> (512-D ResNet)</td><td>Deep metric learning model generating 512-D discriminative facial feature embeddings.</td></tr>
+        <tr><td>Vector Search</td><td><strong>FAISS</strong> (<code>IndexFlatIP</code>)</td><td>SIMD-accelerated inner-product similarity engine delivering sub-millisecond nearest-neighbor retrieval.</td></tr>
+        <tr><td>Image &amp; QR Engine</td><td><strong>OpenCV (cv2)</strong> + <strong>Pillow</strong></td><td>Native <code>QRCodeEncoder</code> with 24px white quiet zone, image decoding, and Tkinter preview rendering.</td></tr>
+        <tr><td>Numerical Core</td><td><strong>NumPy</strong> + <strong>TensorFlow / tf-keras</strong></td><td>L2 vector normalization, raw norm computation, and deep neural inference.</td></tr>
+        <tr><td>Frontend UI</td><td><strong>React 18</strong> + <strong>Axios</strong> + <strong>JSZip</strong></td><td>Interactive Attendee Discovery SPA with live camera modal, saved gallery, and client-side ZIP export.</td></tr>
+        <tr><td>Desktop Host GUI</td><td><strong>Tkinter</strong></td><td>Zero-dependency background popup window displaying the live LAN QR code on server startup.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">7.2 Runtime Configuration Constants (<code>backend/config.py</code>)</h2>
+    <ul>
+      <li><code>RECOGNITION_MODEL = "ArcFace"</code> | <code>DETECTOR_BACKEND = "retinaface"</code> | <code>EMBEDDING_DIM = 512</code></li>
+      <li><code>SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}</code></li>
+      <li><code>DEEPFACE_HOME = PROJECT_ROOT / "models"</code> — Keeps all model weights self-contained inside the project directory.</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 10 of 22 (Page 12)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 11 (PAGE 13): TECHNOLOGIES USED PART 2 (RETINAFACE & ARCFACE MATH)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">7.3 RetinaFace Detection &amp; 5-Point Landmark Alignment</h2>
+    <p>Before feature extraction, every photograph passes through <strong>RetinaFace</strong> with <code>enforce_detection=True</code> and a strict confidence gate (<code>face_confidence &gt;= 0.70</code>). RetinaFace utilizes a Feature Pyramid Network (FPN) to detect faces across diverse scales—from close-up selfies to distant crowd members—and regresses five facial landmarks: <code>left_eye</code>, <code>right_eye</code>, <code>nose</code>, <code>mouth_left</code>, and <code>mouth_right</code>.</p>
+    <p>Using the eye coordinates $(x_L, y_L)$ and $(x_R, y_R)$, DeepFace applies an <strong>affine similarity transformation</strong> to rotate and scale the face crop into a canonical $112 \times 112$ aligned template:</p>
+    <div class="formula-box">
+      &theta;<sub>align</sub> = arctan2(y<sub>R</sub> &minus; y<sub>L</sub>, x<sub>R</sub> &minus; x<sub>L</sub>)
+    </div>
+    <p>This alignment guarantees that tilted heads or angled candid shots are normalized horizontally before entering the ArcFace network.</p>
+
+    <h2 class="sub-title">7.4 ArcFace: Additive Angular Margin Loss</h2>
+    <p>ArcFace trains a deep convolutional backbone to project aligned $112 \times 112$ faces onto a 512-dimensional hypersphere. Unlike standard softmax loss, ArcFace introduces an explicit <strong>angular margin penalty ($m$)</strong> on the angle $\theta_{y_i}$ between the feature vector and its ground-truth class weight center:</p>
+    <div class="formula-box">
+      L<sub>ArcFace</sub> = &minus;log [ e<sup>s &middot; cos(&theta;<sub>y<sub>i</sub></sub> + m)</sup> / ( e<sup>s &middot; cos(&theta;<sub>y<sub>i</sub></sub> + m)</sup> + &Sigma;<sub>j &ne; y<sub>i</sub></sub> e<sup>s &middot; cos(&theta;<sub>j</sub>)</sup> ) ]
+    </div>
+    <p>Here, $s$ denotes the hypersphere radius scale and $m$ enforces a geometric margin between identities. Consequently, photographs of the same attendee under varied expressions, spectacles, or lighting cluster tightly together, while different individuals remain separated by a wide angular gap.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 11 of 22 (Page 13)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 12 (PAGE 14): TECHNOLOGIES USED PART 3 (L2, FAISS, OCCLUSION GATE)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">7.5 L2 Normalization &amp; Cosine Similarity via FAISS <code>IndexFlatIP</code></h2>
+    <p>Raw 512-D ArcFace vectors $\mathbf{v} \in \mathbb{R}^{512}$ vary in Euclidean magnitude. FindZora normalizes every vector onto the unit hypersphere prior to indexing and querying:</p>
+    <div class="formula-box">
+      v&#770; = v / ||v||<sub>2</sub> = v / &radic;(&Sigma;<sub>i=1..512</sub> v<sub>i</sub><sup>2</sup> + &epsilon;)
+    </div>
+    <p>Because $\|\hat{\mathbf{a}}\|_2 = \|\hat{\mathbf{b}}\|_2 = 1$, the <strong>Inner Product</strong> computed by FAISS <code>IndexFlatIP</code> equals the exact <strong>Cosine Similarity</strong>:</p>
+    <div class="formula-box">
+      similarity(a, b) = cos(&theta;) = a&#770; &middot; b&#770; = &Sigma;<sub>i=1..512</sub> a&#770;<sub>i</sub> b&#770;<sub>i</sub> &isin; [&minus;1, 1]
+    </div>
+    <p>A photo is accepted as a match when $\hat{\mathbf{a}} \cdot \hat{\mathbf{b}} \ge \tau$, where the calibrated production threshold is <strong>$\tau = 0.45$</strong>. If no face satisfies $\ge 0.45$, FindZora returns <code>matches_count = 0</code> (<code>null</code>).</p>
+
+    <h2 class="sub-title">7.6 ArcFace Singularity / Occlusion Gate</h2>
+    <p>Empirical analysis revealed that heavily occluded faces (e.g., a hand covering the nose and mouth) or tiny degraded faces saturate into a single collapsed direction $\mathbf{c}_{\text{collapse}}$ with abnormally high raw L2 norms ($\|\mathbf{e}\|_2 &gt; 7.5$). FindZora computes $\mathbf{c}_{\text{collapse}}$ as the unit centroid of saturated index vectors and rejects any vector satisfying:</p>
+    <div class="formula-box">
+      is_collapsed(e) &hArr; ( ||e||<sub>2</sub> &gt; 6.5 ) &or; ( e&#770; &middot; c<sub>collapse</sub> &gt; 0.70 )
+    </div>
+    <p>This mathematical gate prevents occluded selfies from falsely matching unrelated crowd faces at <code>0.97–0.98</code>.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 12 of 22 (Page 14)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 13 (PAGE 15): DFD LEVEL 0 (CONTEXT DIAGRAM)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">8. Data Flow Diagrams</h1>
+    <h2 class="sub-title">8.1 DFD Level 0 — Context Diagram</h2>
+    <p>The Level 0 Context Diagram illustrates FindZora as a single unified system interacting with three primary external entities over local HTTPS: the <strong>Event Cameraman</strong>, the <strong>Event Attendee</strong>, and the <strong>Host Presenter / Local Filesystem</strong>.</p>
+
+    <div class="svg-wrap">
+      <svg width="620" height="280" viewBox="0 0 620 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#1e1b4b"/>
+          </marker>
+        </defs>
+        <!-- External Entities -->
+        <rect x="20" y="30" width="150" height="60" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="2"/>
+        <text x="95" y="56" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e1b4b">EVENT CAMERAMAN</text>
+        <text x="95" y="74" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#475569">(/cameraman + PIN 6565)</text>
+
+        <rect x="20" y="190" width="150" height="60" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="2"/>
+        <text x="95" y="216" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#1e1b4b">EVENT ATTENDEE</text>
+        <text x="95" y="234" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#475569">(/search &amp; QR Scan)</text>
+
+        <rect x="450" y="110" width="150" height="64" rx="6" fill="#f5f3ff" stroke="#5b21b6" stroke-width="2"/>
+        <text x="525" y="136" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#5b21b6">LOCAL STORAGE</text>
+        <text x="525" y="153" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#475569">Datasets + FAISS Index</text>
+
+        <!-- Central Process -->
+        <circle cx="310" cy="142" r="68" fill="#1e1b4b" stroke="#7c3aed" stroke-width="3"/>
+        <text x="310" y="132" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="bold" fill="#ffffff">0.0</text>
+        <text x="310" y="150" text-anchor="middle" font-family="Segoe UI, Arial" font-size="12" font-weight="bold" fill="#ffffff">FINDZORA</text>
+        <text x="310" y="166" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" fill="#c4b5fd">AI Discovery Engine</text>
+
+        <!-- Flows -->
+        <line x1="170" y1="50" x2="255" y2="100" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="200" y="64" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">Live Snaps / PIN</text>
+
+        <line x1="255" y1="114" x2="170" y2="74" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="178" y="114" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">QR Flyer / Dataset</text>
+
+        <line x1="170" y1="210" x2="255" y2="175" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="175" y="182" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">Selfie + Threshold</text>
+
+        <line x1="265" y1="190" x2="170" y2="232" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="195" y="238" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">Matched Photos / null</text>
+
+        <line x1="378" y1="132" x2="450" y2="132" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="385" y="124" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">Vectors &amp; JPEGs</text>
+
+        <line x1="450" y1="154" x2="378" y2="154" stroke="#1e1b4b" stroke-width="1.8" marker-end="url(#arrow)"/>
+        <text x="382" y="170" font-family="Segoe UI, Arial" font-size="9.5" fill="#1e293b">Top-K Metadata</text>
+      </svg>
+    </div>
+
+    <h3 class="mini-title">Level 0 Data Flow Summary</h3>
+    <table>
+      <thead><tr><th>Source / Sink</th><th>Data Flow Description</th><th>Protocol / Endpoint</th></tr></thead>
+      <tbody>
+        <tr><td>Cameraman &rarr; FindZora</td><td>Live captured frames and security PIN <code>6565</code></td><td>HTTPS <code>POST /api/upload</code>, <code>GET /api/database</code></td></tr>
+        <tr><td>FindZora &rarr; Cameraman</td><td>Scannable Attendee QR PNG/PDF Flyer &amp; dataset thumbnails</td><td>HTTPS <code>/api/qr</code>, <code>/photos/{filename}</code></td></tr>
+        <tr><td>Attendee &rarr; FindZora</td><td>Ephemeral selfie image + similarity threshold (<code>0.45</code>)</td><td>HTTPS <code>POST /api/search</code></td></tr>
+        <tr><td>FindZora &rarr; Attendee</td><td>Ranked matched event photos or strict <code>null</code> (<code>0</code> matches)</td><td>JSON + FileResponse + JSZip</td></tr>
+      </tbody>
+    </table>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 13 of 22 (Page 15)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 14 (PAGE 16): DFD LEVEL 1 (SUBSYSTEMS)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">8.2 DFD Level 1 — Core Functional Subsystems</h2>
+    <p>Level 1 decomposes FindZora into four cooperating processes: <strong>1.0 Live Ingestion</strong>, <strong>2.0 Incremental Face Indexer</strong>, <strong>3.0 Biometric Search &amp; Occlusion Gate</strong>, and <strong>4.0 QR &amp; PIN-Protected Portal Services</strong>.</p>
+
+    <div class="svg-wrap">
+      <svg width="620" height="330" viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr1" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 9 3, 0 6" fill="#1e1b4b"/>
+          </marker>
+        </defs>
+        <!-- Processes -->
+        <rect x="30" y="25" width="150" height="58" rx="10" fill="#eef2ff" stroke="#1e1b4b" stroke-width="2"/>
+        <text x="105" y="49" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#1e1b4b">1.0 Live Capture</text>
+        <text x="105" y="66" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#475569">POST /api/upload</text>
+
+        <rect x="235" y="25" width="165" height="58" rx="10" fill="#eef2ff" stroke="#1e1b4b" stroke-width="2"/>
+        <text x="317" y="49" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#1e1b4b">2.0 Incremental Indexer</text>
+        <text x="317" y="66" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#475569">RetinaFace + ArcFace</text>
+
+        <rect x="235" y="210" width="165" height="62" rx="10" fill="#f5f3ff" stroke="#5b21b6" stroke-width="2"/>
+        <text x="317" y="234" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#5b21b6">3.0 Biometric Search</text>
+        <text x="317" y="251" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#475569">Occlusion Gate + FAISS</text>
+
+        <rect x="30" y="210" width="150" height="62" rx="10" fill="#eef2ff" stroke="#1e1b4b" stroke-width="2"/>
+        <text x="105" y="234" text-anchor="middle" font-family="Segoe UI, Arial" font-size="11" font-weight="bold" fill="#1e1b4b">4.0 QR &amp; Auth</text>
+        <text x="105" y="251" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9.5" fill="#475569">/api/qr + PIN 6565</text>
+
+        <!-- Data Stores -->
+        <path d="M450,30 L600,30 M450,76 L600,76" stroke="#0f172a" stroke-width="2"/>
+        <rect x="450" y="30" width="150" height="46" fill="#f8fafc" stroke="none"/>
+        <text x="525" y="50" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#0f172a">D1: Incoming / Indexed</text>
+        <text x="525" y="65" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">Primary_Dataset_Live</text>
+
+        <path d="M450,122 L600,122 M450,168 L600,168" stroke="#0f172a" stroke-width="2"/>
+        <rect x="450" y="122" width="150" height="46" fill="#f8fafc" stroke="none"/>
+        <text x="525" y="142" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#0f172a">D2: FAISS &amp; NumPy</text>
+        <text x="525" y="157" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">faiss.index + metadata.json</text>
+
+        <path d="M450,218 L600,218 M450,264 L600,264" stroke="#0f172a" stroke-width="2"/>
+        <rect x="450" y="218" width="150" height="46" fill="#f8fafc" stroke="none"/>
+        <text x="525" y="238" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10" font-weight="bold" fill="#0f172a">D3: Temp Query</text>
+        <text x="525" y="253" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">Unlinked in finally{}</text>
+
+        <!-- Arrows -->
+        <line x1="180" y1="54" x2="235" y2="54" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+        <line x1="400" y1="53" x2="450" y2="53" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+        <line x1="340" y1="83" x2="450" y2="138" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+        <line x1="317" y1="210" x2="317" y2="83" stroke="#5b21b6" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr1)"/>
+        <text x="236" y="150" font-family="Segoe UI, Arial" font-size="9" fill="#5b21b6">Pre-Search Flush</text>
+        <line x1="450" y1="154" x2="380" y2="210" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+        <line x1="450" y1="241" x2="400" y2="241" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+        <line x1="180" y1="241" x2="235" y2="241" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr1)"/>
+      </svg>
+    </div>
+
+    <h3 class="mini-title">Subsystem Responsibilities</h3>
+    <ul>
+      <li><strong>Process 1.0 &rarr; 2.0:</strong> Saves uploaded snaps with collision-safe filenames and triggers <code>BackgroundTasks</code> to move files into <code>indexed/</code> and call <code>faiss_index.add()</code>.</li>
+      <li><strong>Process 3.0 (Pre-Search Flush):</strong> Synchronizes any remaining incoming files via <code>process_incoming_photos()</code> before querying <code>D2</code>, ensuring zero stale results.</li>
+      <li><strong>Process 4.0:</strong> Serves OpenCV QR codes for LAN discovery and gates dataset inspection behind PIN <code>6565</code>.</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 14 of 22 (Page 16)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 15 (PAGE 17): DFD LEVEL 2 (SEARCH & OCCLUSION GATE)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">8.3 DFD Level 2 — Biometric Search &amp; Occlusion Gate Pipeline</h2>
+    <p>Level 2 zooms into <strong>Process 3.0</strong>, showing the exact decision gates that guarantee high precision and strict <code>null</code> behavior on non-face or occluded selfies.</p>
+
+    <div class="svg-wrap">
+      <svg width="620" height="340" viewBox="0 0 620 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" markerWidth="9" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 9 3, 0 6" fill="#1e1b4b"/>
+          </marker>
+        </defs>
+        <rect x="20" y="20" width="130" height="48" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="1.8"/>
+        <text x="85" y="42" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold">3.1 Flush Queue</text>
+        <text x="85" y="57" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">process_incoming()</text>
+
+        <rect x="190" y="20" width="145" height="48" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="1.8"/>
+        <text x="262" y="42" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold">3.2 RetinaFace Gate</text>
+        <text x="262" y="57" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">enforce=True, conf&ge;0.70</text>
+
+        <rect x="375" y="20" width="160" height="48" rx="6" fill="#f5f3ff" stroke="#5b21b6" stroke-width="1.8"/>
+        <text x="455" y="42" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold">3.3 Occlusion Gate</text>
+        <text x="455" y="57" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">norm&le;6.5 &amp; collapse&le;0.70</text>
+
+        <rect x="375" y="135" width="160" height="52" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="1.8"/>
+        <text x="455" y="158" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold">3.4 FAISS IndexFlatIP</text>
+        <text x="455" y="174" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">L2 Norm + Top-K Search</text>
+
+        <rect x="190" y="135" width="145" height="52" rx="6" fill="#eef2ff" stroke="#1e1b4b" stroke-width="1.8"/>
+        <text x="262" y="158" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold">3.5 Score &amp; Filter</text>
+        <text x="262" y="174" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#475569">score&ge;0.45, skip collapsed</text>
+
+        <rect x="20" y="135" width="130" height="52" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+        <text x="85" y="158" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold" fill="#065f46">3.6 Rank &amp; Clean</text>
+        <text x="85" y="174" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#047857">Unlink Temp Query</text>
+
+        <rect x="235" y="255" width="175" height="46" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+        <text x="322" y="276" text-anchor="middle" font-family="Segoe UI, Arial" font-size="10.5" font-weight="bold" fill="#991b1b">Return NULL (0 Matches)</text>
+        <text x="322" y="291" text-anchor="middle" font-family="Segoe UI, Arial" font-size="9" fill="#b91c1c">no_face=True / Clear Prompt</text>
+
+        <!-- Arrows -->
+        <line x1="150" y1="44" x2="190" y2="44" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr2)"/>
+        <line x1="335" y1="44" x2="375" y2="44" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr2)"/>
+        <line x1="455" y1="68" x2="455" y2="135" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr2)"/>
+        <line x1="375" y1="161" x2="335" y2="161" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr2)"/>
+        <line x1="190" y1="161" x2="150" y2="161" stroke="#1e1b4b" stroke-width="1.6" marker-end="url(#arr2)"/>
+
+        <!-- Rejection arrows -->
+        <line x1="262" y1="68" x2="295" y2="255" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr2)"/>
+        <line x1="415" y1="68" x2="350" y2="255" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+
+    <p>By placing both the <strong>RetinaFace confidence gate</strong> and the <strong>ArcFace occlusion gate</strong> prior to FAISS lookup—and filtering out collapsed indexed embeddings during step 3.5—FindZora guarantees deterministic rejection of obstructed selfies while preserving sub-5 ms lookup on valid queries.</p>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 15 of 22 (Page 17)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 16 (PAGE 18): OUTPUT PART 1 (SERVER & QR POPUP)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">9. Output</h1>
+    <h2 class="sub-title">9.1 Server Launch &amp; Instant Tkinter QR Popup</h2>
+    <p>Launching the backend via <code>python -m backend.api --port 8000</code> initializes all dataset directories, flushes queued live snaps, pre-warms AI weights in RAM, auto-detects the active Wi-Fi IPv4 address, generates self-signed SSL certificates, and pops up the live QR window.</p>
+    <pre>═════════════════════════════════════════════════════════════════
+  F I N D Z O R A   –   V E R S I O N   6 . 0   B A C K E N D
+  Unified Dual-Dataset &amp; Cameraman Hardware Ingestion
+═════════════════════════════════════════════════════════════════
+  Primary Dataset Photos   : 262
+  Live Captured Photos     : 25+
+  Total Faces in Index     : 944
+─────────────────────────────────────────────────────────────────
+  VIEWFINDER (Cameraman)   : https://&lt;local-ip&gt;:8000/cameraman
+  ATTENDEE DISCOVERY       : https://&lt;local-ip&gt;:8000/search
+  ATTENDEE QR CODE IMAGE   : https://&lt;local-ip&gt;:8000/api/qr
+  MASTER DOCUMENTATION     : https://&lt;local-ip&gt;:8000/docs
+  SWAGGER API TESTING      : https://&lt;local-ip&gt;:8000/api-testing
+─────────────────────────────────────────────────────────────────
+  [+] Instant QR Code GUI Popup Window Activated (Tkinter)
+═════════════════════════════════════════════════════════════════</pre>
+
+    <h2 class="sub-title">9.2 OpenCV QR Code Quiet-Zone Verification</h2>
+    <p>Earlier testing revealed that raw <code>cv2.QRCodeEncoder</code> matrices lacked a sufficient white quiet zone, causing mobile camera scanners to miss finder patterns. Adding a <code>24px</code> pure-white border (<code>cv2.copyMakeBorder</code>) around the <code>scale=6</code> upscaled matrix resolved the issue. Automated decoding via <code>cv2.QRCodeDetector().detectAndDecode()</code> verified 100% round-trip accuracy:</p>
+    <pre>Decoded /api/qr PNG: 'https://10.2.52.234:8000/search'
+QR &amp; HTML VERIFIED OK  |  PNG Payload Size: 1300 bytes</pre>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 16 of 22 (Page 18)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 17 (PAGE 19): OUTPUT PART 2 (ATTENDEE PORTAL)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">9.3 Attendee Discovery Portal Output (<code>/search</code> &amp; <code>/home</code>)</h2>
+    <p>The Attendee Discovery Portal is optimized for both desktop monitors and mobile screens using strict <code>100vw</code> / <code>100dvh</code> containment, fluid <code>clamp()</code> typography, and a 3-column mobile bottom navigation bar.</p>
+    <table>
+      <thead><tr><th style="width:24%;">Portal Component</th><th>Observed Behavior &amp; Output</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Navigation Bar</strong></td><td>Strictly three tabs: <strong>Home</strong>, <strong>Saved</strong>, and <strong>Settings</strong>. Gallery, Database, and Capture links are hidden from attendees.</td></tr>
+        <tr><td><strong>Selfie Modal</strong></td><td>Live 3:4 oval alignment guide with <strong>Zoom In/Out (1.0x–3.5x)</strong>, <strong>Double-Tap Camera Flip</strong>, and multi-device <code>getUserMedia</code> fallback.</td></tr>
+        <tr><td><strong>Match Results Grid</strong></td><td>Displays ranked matched event photos with percentage match badges (e.g., <code>94%</code>, <code>91%</code>), heart save button, lightbox zoom, and single-click download.</td></tr>
+        <tr><td><strong>Null / Empty State</strong></td><td>Unrecognized faces or occluded selfies display <em>"No Recognizable Face Detected (null)"</em> or <em>"No Matching Photos Found (null)"</em> with zero unrelated photos.</td></tr>
+        <tr><td><strong>Saved Tab</strong></td><td>Acts as the attendee's private gallery with persistent saved count and one-click <strong>Download All (.zip)</strong> powered by JSZip.</td></tr>
+        <tr><td><strong>Settings Tab</strong></td><td>Exposes the Similarity Threshold slider (default <code>0.45</code>) and shutter sound toggle.</td></tr>
+      </tbody>
+    </table>
+    <div class="box">
+      <strong>API Output Sample (<code>POST /api/search</code>):</strong>
+      <code>{"query_image": "snap.jpg", "threshold": 0.45, "total_faces_indexed": 944, "matches_count": 8, "faiss_search_time_ms": 3.63, "results": [{"photo_name": "cameraman_snap_1796106225306.jpg", "best_score": 0.938}, ...]}</code>
+    </div>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 17 of 22 (Page 19)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 18 (PAGE 20): OUTPUT PART 3 (CAMERAMAN HUB)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">9.4 Pro Cameraman Hub Output (<code>/cameraman</code>)</h2>
+    <p>The Cameraman Hub provides event photographers with a unified three-tab workspace accessible on any smartphone or tablet over LAN HTTPS:</p>
+    <table>
+      <thead><tr><th style="width:22%;">Tab</th><th>Implemented Controls &amp; Live Output</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1. Capture</strong></td><td>Fullscreen DSLR-style viewfinder, live <code>REC</code> OSD indicator, real-time battery level telemetry, hardware volume-button shutter trigger, synthesized DSLR shutter &amp; flip audio, <code>1.0x–4.0x</code> digital/hardware zoom, double-tap camera flip, and instant upload confirmation toast.</td></tr>
+        <tr><td><strong>2. Dataset (PIN 6565)</strong></td><td>Displays a 4-digit security lock modal; upon entering <code>6565</code>, unlocks partition filter chips (<code>primary_dataset</code>, <code>primary_dataset_1</code>, <code>primary_dataset_2</code>, <code>primary_dataset_live</code>, <code>query</code>) and renders a responsive thumbnail grid with full-size inspection.</td></tr>
+        <tr><td><strong>3. QR Code</strong></td><td>Renders a high-contrast printable flyer containing the live <code>/api/qr</code> PNG for <code>https://&lt;local-ip&gt;:&lt;port&gt;/search</code>, complete with <strong>Copy Search URL</strong>, <strong>Download QR PNG</strong>, and <strong>Print / Save PDF Flyer</strong> buttons.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">9.5 Live Indexing Output</h2>
+    <p>As soon as the cameraman presses the shutter button, <code>POST /api/upload</code> logs the saved filename and queues incremental FAISS indexing. Within seconds, the server console confirms:</p>
+    <pre>[✓] Live-indexed 12 snap(s) | Total faces: 908</pre>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 18 of 22 (Page 20)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 19 (PAGE 21): OUTPUT PART 4 (BENCHMARKS & VERIFICATION)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">9.6 Experimental Benchmarks &amp; Precision Verification</h2>
+    <p>All core subsystems were benchmarked directly against the live dataset at the calibrated <code>0.45</code> cosine similarity threshold:</p>
+    <table>
+      <thead><tr><th>Test Scenario</th><th>Input Condition</th><th>Observed Output</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Clear Subject Match</strong></td><td>Attendee photo vs. 944 indexed faces</td><td><strong>8 matches</strong> (top scores: <code>0.938</code>, <code>0.912</code>, <code>0.871</code>, <code>0.834</code>, <code>0.786</code>)</td><td>Passed</td></tr>
+        <tr><td><strong>FAISS Vector Lookup Speed</strong></td><td>512-D normalized <code>IndexFlatIP</code> search</td><td><strong><code>3.63 ms</code></strong> vector search time</td><td>Passed</td></tr>
+        <tr><td><strong>Blank / No-Face Query</strong></td><td>300&times;300 black image</td><td><code>matches_count = 0</code>, <code>no_face = True</code>, <code>results = []</code> (<code>null</code>)</td><td>Passed</td></tr>
+        <tr><td><strong>Occluded Selfie Gate</strong></td><td>Hand covering nose &amp; mouth (<code>norm=8.74</code>)</td><td><code>matches_count = 0</code>, <code>no_face = True</code>, rejected before FAISS</td><td>Passed</td></tr>
+        <tr><td><strong>QR Round-Trip Decode</strong></td><td><code>GET /api/qr</code> PNG decoded via OpenCV</td><td><code>https://10.2.52.234:8000/search</code></td><td>Passed</td></tr>
+        <tr><td><strong>PIN Gate Security</strong></td><td><code>GET /api/database?pin=0000</code> vs. <code>6565</code></td><td>HTTP <code>403 Forbidden</code> on wrong PIN; <code>200 OK</code> on <code>6565</code></td><td>Passed</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">9.7 Similarity Score Calibration Guide</h2>
+    <ul>
+      <li><strong><code>0.68 – 0.95</code>:</strong> High-confidence verified identity match under clear lighting.</li>
+      <li><strong><code>0.55 – 0.67</code>:</strong> Moderate match (angled poses, spectacles, or mixed venue lighting).</li>
+      <li><strong><code>0.45 – 0.54</code>:</strong> Permissive boundary (default threshold <code>0.45</code> maximizes recall while occlusion gating blocks collapsed false positives).</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 19 of 22 (Page 21)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 20 (PAGE 22): TESTING & VERIFICATION
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">10. Testing, Security &amp; Privacy Analysis</h1>
+    <h2 class="sub-title">10.1 Automated &amp; Integration Testing</h2>
+    <p>FindZora underwent end-to-end validation across Python backend endpoints, HTML template rendering, FAISS index consistency, and live camera/search workflows:</p>
+    <table>
+      <thead><tr><th style="width:26%;">Verification Layer</th><th>Method Executed</th><th>Verified Outcome</th></tr></thead>
+      <tbody>
+        <tr><td>Python Module Syntax</td><td><code>import backend.api, backend.api_html</code></td><td>Clean import with zero syntax or runtime errors.</td></tr>
+        <tr><td>Template Rendering</td><td><code>get_viewfinder_html()</code> &amp; <code>get_search_portal()</code></td><td>Verified valid HTML payloads (<code>65,520</code> and <code>130,104</code> chars).</td></tr>
+        <tr><td>Index Consistency</td><td>Cross-check <code>faiss.index</code>, <code>embeddings.npy</code>, <code>metadata.json</code></td><td>All 3 stores aligned at <code>944</code> records with <code>0</code> mismatches.</td></tr>
+        <tr><td>AI Model Warmup</td><td><code>engine.warmup()</code></td><td>RetinaFace + ArcFace pre-loaded in RAM at startup.</td></tr>
+        <tr><td>Multi-Camera Fallback</td><td><code>getUserMedia</code> cascade + <code>enumerateDevices()</code></td><td>Deprioritizes virtual/IR drivers when <code>Device in use</code> occurs.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sub-title">10.2 Edge Cases Resolved During Testing</h2>
+    <ul>
+      <li><strong>Live Snap Latency:</strong> Resolved a race condition where newly captured snaps sat in <code>incoming/</code> by adding incremental <code>faiss_index.add()</code> and a pre-search flush inside <code>/api/search</code>.</li>
+      <li><strong>Mobile Viewport Overflow:</strong> Eliminated horizontal scrolling on narrow smartphones using <code>max-width: 100vw</code>, <code>clamp()</code> typography, and responsive 3-column bottom navigation.</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 20 of 22 (Page 22)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 21 (PAGE 23): SECURITY & PRIVACY ANALYSIS
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h2 class="sub-title">10.3 Zero-Persistence Biometric Privacy</h2>
+    <p>Biometric facial data is sensitive personal information. FindZora enforces a strict <strong>Zero-Persistence Query Policy</strong>:</p>
+    <ol>
+      <li>When an attendee uploads or captures a selfie via <code>POST /api/search</code>, it is written to a temporary file solely for RetinaFace/ArcFace inference.</li>
+      <li>Inside a Python <code>try ... finally</code> block in <code>backend/api.py</code>, <code>target_path.unlink()</code> immediately deletes the temporary selfie from disk as soon as the FAISS query completes—even if an error occurs.</li>
+      <li>Attendee query selfies are <strong>never</strong> added to <code>embeddings.npy</code>, <code>faiss.index</code>, or the event gallery.</li>
+    </ol>
+
+    <h2 class="sub-title">10.4 Transport Security &amp; Access Control</h2>
+    <ul>
+      <li><strong>Local LAN HTTPS (TLS):</strong> On startup, <code>ensure_ssl_certificates()</code> provisions <code>certs/cert.pem</code> and <code>certs/key.pem</code> so Uvicorn serves all traffic over HTTPS. This satisfies browser secure-context requirements for camera access over Wi-Fi without external cloud certificates.</li>
+      <li><strong>Dataset Isolation (PIN <code>6565</code>):</strong> Public gallery and raw database endpoints are removed from the attendee UI. Direct API calls to <code>/api/database</code> reject unauthorized requests with HTTP <code>403 Forbidden</code> unless the cameraman PIN <code>6565</code> is supplied.</li>
+      <li><strong>On-Premise Execution:</strong> Zero external telemetry, cloud API keys, or third-party biometric transfers are used.</li>
+    </ul>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 21 of 22 (Page 23)</span></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       DOC PAGE 22 (PAGE 24): CONCLUSION, FUTURE WORK & REFERENCES
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="page">
+    <div class="doc-header"><span>FindZora – MCA Semester 1 Project Report</span><span>Reg. No: 2611022250104</span></div>
+    <h1 class="sec-title">11. Conclusion</h1>
+    <p><strong>FindZora (Version 6.0)</strong> successfully demonstrates that real-time, privacy-preserving facial photo discovery can run entirely on-premise using standard consumer hardware. By combining <strong>RetinaFace</strong> multi-scale alignment, <strong>ArcFace</strong> 512-D deep embeddings, and <strong>FAISS <code>IndexFlatIP</code></strong> incremental vector indexing, the system reduces event photo retrieval from manual hours to <strong>3.63 ms</strong> over local LAN HTTPS.</p>
+    <p>Furthermore, the discovery and mitigation of ArcFace's collapsed high-norm singularity vector—via the <strong>ArcFace Occlusion Gate</strong>—eliminated false matches on obstructed selfies while preserving high recall at the calibrated <code>0.45</code> threshold. Paired with the 3-tab Pro Cameraman Hub, PIN-protected dataset access, offline OpenCV QR distribution, and zero-persistence selfie handling, FindZora delivers a complete, production-ready MCA major project solution.</p>
+
+    <h2 class="sub-title">11.1 Future Enhancements</h2>
+    <ul>
+      <li><strong>GPU / ONNX Runtime Acceleration:</strong> Migrate RetinaFace and ArcFace inference to ONNX Runtime / CUDA for sub-100 ms embedding extraction on large batch bursts.</li>
+      <li><strong>FAISS IVF-PQ Scaling:</strong> Transition from <code>IndexFlatIP</code> to <code>IndexIVFFlat</code> or HNSW when scaling beyond 100,000+ indexed faces at multi-day festivals.</li>
+      <li><strong>Video Keyframe Indexing:</strong> Sample event video clips at 1 fps to index faces appearing in wedding and convocation highlight reels.</li>
+    </ul>
+
+    <h2 class="sub-title">11.2 IEEE References</h2>
+    <ol style="font-size:9.5pt;line-height:1.45;">
+      <li>J. Deng, J. Guo, N. Xue, and S. Zafeiriou, "ArcFace: Additive Angular Margin Loss for Deep Face Recognition," in <em>Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2019, pp. 4690–4699.</li>
+      <li>J. Deng, J. Guo, E. Ververas, I. Kotsia, and S. Zafeiriou, "RetinaFace: Single-Shot Multi-Level Face Localisation in the Wild," in <em>Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2020, pp. 5203–5212.</li>
+      <li>J. Johnson, M. Douze, and H. Jégou, "Billion-Scale Similarity Search with GPUs," <em>IEEE Trans. Big Data</em>, vol. 7, no. 3, pp. 535–547, 2021 (FAISS).</li>
+      <li>S. I. Serengil and A. Ozpinar, "LightFace: A Hybrid Deep Face Recognition Framework," in <em>Proc. Innovations in Intelligent Systems and Applications Conf. (ASYU)</em>, IEEE, 2020, pp. 1–5.</li>
+    </ol>
+    <div class="doc-footer"><span>Alliance School of Advanced Computing</span><span>Documentation Page 22 of 22 (Page 24)</span></div>
+  </section>
+
+</body>
+</html>

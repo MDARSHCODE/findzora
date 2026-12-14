@@ -60,8 +60,8 @@ engine = FaceIndexEngine()
 SERVER_PORT = 8000
 
 # Read audio files for DSLR Viewfinder
-_SHUTTER_AUDIO_FILE = _PROJECT_ROOT / "src" / "shutter_b64.txt"
-_FLIP_AUDIO_FILE = _PROJECT_ROOT / "src" / "flip_b64.txt"
+_SHUTTER_AUDIO_FILE = _PROJECT_ROOT / "assets" / "audio" / "shutter_b64.txt"
+_FLIP_AUDIO_FILE = _PROJECT_ROOT / "assets" / "audio" / "flip_b64.txt"
 SHUTTER_AUDIO_B64 = _SHUTTER_AUDIO_FILE.read_text().strip() if _SHUTTER_AUDIO_FILE.exists() else ""
 FLIP_AUDIO_B64 = _FLIP_AUDIO_FILE.read_text().strip() if _FLIP_AUDIO_FILE.exists() else ""
 
@@ -92,16 +92,14 @@ def get_hero_bg():
     raise HTTPException(status_code=404, detail="Hero background not found")
 
 
-def generate_qr_image(url: str, scale: int = 6):
-    """Generate a high-contrast QR PIL image with a crisp white quiet zone."""
-    import cv2
-    from PIL import Image
-    encoder = cv2.QRCodeEncoder.create()
-    mat = encoder.encode(url)
-    h, w = mat.shape
-    arr = cv2.resize(mat, (w * scale, h * scale), interpolation=cv2.INTER_NEAREST)
-    bordered = cv2.copyMakeBorder(arr, 24, 24, 24, 24, cv2.BORDER_CONSTANT, value=255)
-    return Image.fromarray(bordered).convert("RGB")
+from frontend import (
+    generate_qr_image,
+    launch_qr_popup,
+    render_search_html,
+    render_cameraman_html,
+    render_docs_html,
+)
+from ftp_transfer import save_incoming_upload
 
 
 @app.get("/api/qr", include_in_schema=False)
@@ -255,27 +253,12 @@ def get_database_structure(pin: str = Query(...), folder: str = Query("all")):
 # ── 3. Cameraman Upload Ingestion ───────────────────────────────────────────
 @app.post("/api/upload")
 async def upload_photos(background_tasks: BackgroundTasks, files: List[UploadFile] = File(...)):
-    LIVE_INCOMING_DIR.mkdir(parents=True, exist_ok=True)
     uploaded_names = []
-
     for file in files:
         if not file.filename:
             continue
-        raw_name = Path(file.filename).name
-        dest = LIVE_INCOMING_DIR / raw_name
-
-        counter = 1
-        stem = dest.stem
-        suffix = dest.suffix
-        while dest.exists():
-            dest = LIVE_INCOMING_DIR / f"{stem}_{counter}{suffix}"
-            counter += 1
-
         contents = await file.read()
-        with open(dest, "wb") as f:
-            f.write(contents)
-
-        uploaded_names.append(dest.name)
+        uploaded_names.append(save_incoming_upload(file.filename, contents))
 
     if uploaded_names:
         background_tasks.add_task(engine.process_incoming_photos)
@@ -338,105 +321,19 @@ def root():
 
 @app.get("/cameraman", response_class=HTMLResponse)
 def get_cameraman_portal():
-    from backend.api_html import get_viewfinder_html
-    local_ip = get_local_ip()
-    return get_viewfinder_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64, local_ip=local_ip, port=SERVER_PORT)
+    return render_cameraman_html(SHUTTER_AUDIO_B64, FLIP_AUDIO_B64, port=SERVER_PORT)
 
 
 # ── 6. Interactive Attendee Discovery Portal (React + Axios) ────────────────
 @app.get("/search", response_class=HTMLResponse)
 def get_search_portal():
-    search_html_file = _PROJECT_ROOT / "backend" / "static_search.html"
-    if search_html_file.exists():
-        content = search_html_file.read_text(encoding="utf-8")
-        return content.replace("/*__SHUTTER_B64__*/", f'"{SHUTTER_AUDIO_B64}"')
-    queries = [p.name for p in QUERY_DIR.glob("*.*") if p.is_file() and not p.name.startswith(".")]
-    from backend.api_html import get_search_html
-    return get_search_html(queries)
+    return render_search_html(SHUTTER_AUDIO_B64)
 
 
 # ── 7. Master Project Documentation (Viva / MCA Project Defense) ─────────────
 @app.get("/docs", response_class=HTMLResponse)
 def get_master_documentation():
-    docs_file = _PROJECT_ROOT / "backend" / "docs.html"
-    if docs_file.exists():
-        return docs_file.read_text(encoding="utf-8")
-    return HTMLResponse("<h1>FindZora Documentation File Not Found</h1>", status_code=404)
-
-
-def launch_qr_popup(search_url: str):
-    """
-    Spawns an instant Tkinter popup window displaying the live Attendee Search QR code
-    so the presenter or cameraman can immediately present it to attendees.
-    Runs asynchronously in a background thread without blocking Uvicorn startup.
-    """
-    def _popup():
-        try:
-            import cv2
-            from PIL import Image, ImageTk
-            import tkinter as tk
-
-            root = tk.Tk()
-            root.title("FindZora – Attendee Discovery QR")
-            root.geometry("420x540")
-            root.configure(bg="#0b0e1a")
-            root.resizable(False, False)
-
-            try:
-                root.attributes("-topmost", True)
-            except Exception:
-                pass
-
-            # Generate QR Image with crisp white quiet zone
-            qr_img = generate_qr_image(search_url, scale=6)
-            photo = ImageTk.PhotoImage(qr_img)
-
-            # Title
-            lbl_title = tk.Label(root, text="FindZora Discovery QR", font=("Helvetica", 16, "bold"), fg="#a78bfa", bg="#0b0e1a")
-            lbl_title.pack(pady=(20, 4))
-
-            lbl_sub = tk.Label(root, text="Scan with Phone to Find Event Photos", font=("Helvetica", 10), fg="#94a3b8", bg="#0b0e1a")
-            lbl_sub.pack(pady=(0, 14))
-
-            # White Frame for QR Code
-            frame = tk.Frame(root, bg="#ffffff", padx=12, pady=12)
-            frame.pack()
-            lbl_img = tk.Label(frame, image=photo, bg="#ffffff")
-            lbl_img.image = photo
-            lbl_img.pack()
-
-            # URL Label
-            lbl_url = tk.Label(root, text=search_url, font=("Consolas", 10, "bold"), fg="#38bdf8", bg="#0b0e1a", wraplength=380)
-            lbl_url.pack(pady=(14, 6))
-
-            def copy_to_clipboard():
-                root.clipboard_clear()
-                root.clipboard_append(search_url)
-                btn_copy.config(text="✓ Copied to Clipboard!", bg="#10b981")
-
-            btn_copy = tk.Button(
-                root,
-                text="📋 Copy URL",
-                font=("Helvetica", 10, "bold"),
-                bg="#7c3aed",
-                fg="#ffffff",
-                activebackground="#6d28d9",
-                activeforeground="#ffffff",
-                padx=20,
-                pady=6,
-                relief="flat",
-                cursor="hand2",
-                command=copy_to_clipboard
-            )
-            btn_copy.pack(pady=8)
-
-            root.mainloop()
-        except Exception as e:
-            pass
-
-    import threading
-    t = threading.Thread(target=_popup, daemon=True)
-    t.start()
+    return render_docs_html()
 
 
 def main():
@@ -486,7 +383,7 @@ def main():
     print(f"  [+] Instant QR Code GUI Popup Window Activated (Tkinter)")
     print("═" * 65 + "\n")
 
-    from src.cameraman_web import ensure_ssl_certificates
+    from ftp_transfer import ensure_ssl_certificates
     cert_path, key_path = ensure_ssl_certificates(CERTS_DIR)
 
     uvicorn.run(
