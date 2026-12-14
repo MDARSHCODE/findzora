@@ -15,11 +15,16 @@ __pycache__/
 *.pyc
 .Python
 
-# ── Dataset: NEVER commit photographs or biometric data ──────────────────────
-# Event photographs may be private; embeddings are biometric data
+# ── Dataset: NEVER commit large photo databases or biometric data ────────────
+# Event photographs may be private/large; embeddings are biometric data
 dataset/gallery/
 dataset/query/
-dataset/Primary_Dataset_Live/incoming/*.jpg
+dataset/Primary_Dataset/
+dataset/primary_dataset_1/
+dataset/primary_dataset_2/
+dataset/Primary_Dataset_Live/incoming/
+dataset/Primary_Dataset_Live/indexed/
+!dataset/**/.gitkeep
 universal_gallery/
 
 # ── Downloaded Model Weights ─────────────────────────────────────────────────
